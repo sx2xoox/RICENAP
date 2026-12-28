@@ -161,7 +161,8 @@ for (const b of stepBtns) b.addEventListener('click', () => scrollTo({ top: make
 
 /* 4. 돌려 보기 */
 const SPIN = 48, tc = $('#turn'), tpen = painter(tc, 'assets/flow/spin.webp'), deg = $('#deg'), tags = $$('.tag');
-let ang = 0, goal = 0, vel = 0, moved = 0, held = false, spun = false, lastA = NaN, tdirty = true;
+const views = $$('.views button');
+let glide = 45, ang = 0, goal = 0, vel = 0, moved = 0, held = false, spun = false, lastA = NaN, tdirty = true;
 const turn = strip('assets/spin', SPIN, () => { tdirty = true; });
 function drawTurn() {
   if (lastA === ang && !tdirty) return;
@@ -170,14 +171,16 @@ function drawTurn() {
   else { const g = turn.near(Math.round(pos) % SPIN); if (!g) return; tpen.draw(g); }
   for (const q of tags) { const lo = +q.dataset.from, hi = +q.dataset.to, v = lo < 0 && a > 180 ? a - 360 : a; q.classList.toggle('on', v >= lo && v <= hi); }
   if (document.activeElement !== deg || held) deg.value = a;
+  for (const b of views) b.classList.toggle('on', Math.abs((a - b.dataset.deg + 540) % 360 - 180) < 12);
   lastA = ang; tdirty = false;
 }
 {
   const el = $('.turn'); let x = 0;
-  el.addEventListener('pointerdown', e => { held = spun = true; x = e.clientX; vel = moved = 0; goal = ang; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerdown', e => { held = spun = true; x = e.clientX; vel = moved = 0; goal = ang; glide = 45; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (!held) return; const d = (e.clientX - x) * -.55; x = e.clientX; goal += d; moved += d; });
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
-  deg.addEventListener('input', () => { spun = true; vel = 0; goal = +deg.value + 360 * Math.round((ang - deg.value) / 360); });
+  for (const b of views) b.addEventListener('click', () => { spun = true; vel = 0; glide = 220; goal = +b.dataset.deg + 360 * Math.round((ang - b.dataset.deg) / 360); });
+  deg.addEventListener('input', () => { spun = true; glide = 45; vel = 0; goal = +deg.value + 360 * Math.round((ang - deg.value) / 360); });
 }
 
 /* 5. 김 벗기기: 손을 따라 부드럽게 쫓아간다 */
@@ -225,7 +228,7 @@ function tick(now) {
     if (held) { vel += (moved / dt - vel) * (1 - Math.exp(-dt / 50)); vel = clamp(vel, -.4, .4); moved = 0; }
     else if (Math.abs(vel) > .001) { goal += vel * dt; vel *= Math.exp(-dt / 320); }
     else if (!spun && !calm) goal += dt * .018;
-    ang = calm || Math.abs(goal - ang) < .01 ? goal : ang + (goal - ang) * (1 - Math.exp(-dt / 45));
+    ang = calm || Math.abs(goal - ang) < .01 ? goal : ang + (goal - ang) * (1 - Math.exp(-dt / glide));
     drawTurn();
   }
   drawWipe(dt);
