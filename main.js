@@ -207,7 +207,7 @@ if (!calm) { const t = big.textContent; big.textContent = ''; t.split(' ').forEa
 
 /* 화면 갱신 */
 /* 메뉴: 첫 장면에서는 늘 보인다. 그 아래에서는 내려갈 때 숨고, 올라갈 때 구역 색 띠와 함께 나와서 제목과 겹치지 않는다 */
-const bands = [['.make', 'yolk'], ['.still', 'cream'], ['.story', 'nori'], ['.parts', 'nori'], ['.spin', 'cream'], ['.peel', 'blush'], ['.bye', 'yolk'], ['footer', 'nori']].map(([s, c]) => [$(s), c]);
+const bands = [['.make', 'yolk'], ['.still', 'cream'], ['.story', 'nori'], ['.parts', 'nori'], ['.spin', 'cream'], ['.peel', 'blush'], ['.bye', 'dusk'], ['footer', 'nori']].map(([s, c]) => [$(s), c]);
 let lastY = scrollY, away = false;
 function drawNav() {
   const y = scrollY, m = make.getBoundingClientRect(), pinned = y <= 0 || (m.height && m.bottom >= innerHeight - 1);
