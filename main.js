@@ -185,7 +185,12 @@ function drawTurn() {
 
 /* 5. 김 벗기기: 손을 따라 부드럽게 쫓아간다 */
 const wipe = $('#wipe'), cmp = $('.cmp'); let wp = +wipe.value, wd = NaN;
+let hintAt = 0, touched = calm;
+for (const n of ['pointerdown', 'keydown']) wipe.addEventListener(n, () => { touched = true; });
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { hintAt = performance.now(); o.disconnect(); } }, { threshold: .7 }).observe(cmp);
 function drawWipe(dt) {
+  /* 처음 보일 때 한 번, 밀 수 있다는 걸 움직여서 보여 준다 */
+  if (hintAt && !touched) { const s = (performance.now() - hintAt - 300) / 2200; if (s > 0) wipe.value = 58 + Math.sin(clamp(s) * Math.PI * 2) * 26 * (1 - clamp(s) * .3); if (s >= 1) { wipe.value = 58; touched = true; } }
   const to = +wipe.value; wp = calm || Math.abs(to - wp) < .02 ? to : wp + (to - wp) * (1 - Math.exp(-dt / 70));
   if (wp !== wd) { cmp.style.setProperty('--p', wp + '%'); wd = wp; }
 }
