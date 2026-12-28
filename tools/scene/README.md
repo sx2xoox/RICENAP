@@ -1,0 +1,17 @@
+# 장면 만드는 스크립트
+
+첫 장면과 돌려 보기 그림은 Blender를 파이썬 모듈로 불러서 렌더링합니다. 외부 3D 파일이나 사진은 쓰지 않습니다.
+
+```
+python3 -m venv v && v/bin/pip install bpy pillow scipy opencv-python-headless
+v/bin/python batch.py          # final/f*.png 145장, r*.png 24장 (4코어에서 약 2시간)
+v/bin/python extras.py sleep   # 눈 감은 모습
+v/bin/python extras.py rice egg
+v/bin/python extras.py gim     # 재료 확대
+v/bin/python build.py          # 그림자를 다듬고 assets 폴더에 webp로 저장
+```
+
+- `rn.py` 몸 모양(밥더미, 삼각형, 인형), 털, 재질 도구
+- `scene.py` 밥알과 김, `scene2.py` 계란, 팔다리, 얼굴
+- `main.py` 빛, 카메라, 시간표(`pose` 함수에서 각 동작이 시작하고 끝나는 때를 정합니다)
+- `cut.py` 캐릭터 시트에서 김 벗기기용 그림 잘라 내기(`full.png`, `bare.png` 필요)

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko" class="no-anim">
+<head>
+<meta charset="utf-8">
+<title>RICENAP</title>
+<meta name="claude:search" content="RICENAP 브랜드 홍보 페이지. 스크롤하면 실제 같은 밥, 김, 계란이 삼각김밥으로 뭉쳐지고 졸린 눈의 삼각김밥 인형 캐릭터로 바뀐다. 캐릭터를 돌려 보고 김 옷을 벗겨 볼 수 있다. 크림색, 김색, 노른자색의 스크롤 애니메이션 랜딩 페이지.">
+<meta name="description" content="밥, 김, 계란이 모여 졸린 삼각김밥이 됩니다. RICENAP.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f0e8">
+<script>document.documentElement.className=matchMedia("(prefers-reduced-motion: reduce)").matches?"no-anim":"js"</script>
+<link rel="icon" href="assets/stills/icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/body-core.woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#story">애니메이션 건너뛰기</a>
+
+<header class="nav">
+  <a class="logo" href="#top">RICENAP</a>
+  <nav aria-label="페이지 안">
+    <a href="#parts">재료</a>
+    <a href="#spin">돌려 보기</a>
+    <a href="#peel">김 벗기기</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- 1. 재료가 캐릭터가 되는 장면 -->
+<section class="make" id="make" aria-label="밥, 김, 계란이 삼각김밥 캐릭터가 되는 장면">
+  <div class="stage">
+    <div class="yolk" aria-hidden="true"></div>
+    <h1 aria-label="RICENAP"><span class="w l" aria-hidden="true">RICE</span><span class="w r" aria-hidden="true">NAP</span></h1>
+    <p class="poster" aria-hidden="true">RICENAP</p>
+    <canvas id="scene" width="1000" height="1000" role="img" aria-label="밥 한 더미와 김 한 장, 계란 프라이가 스크롤에 맞춰 삼각김밥 캐릭터로 바뀝니다"></canvas>
+    <div class="zs" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
+    <div class="cap left" data-in=".10" data-out=".33"><h2>밥알이 꼬물꼬물 모여서</h2><p>한 톨씩 뭉치면 세모가 돼요.</p></div>
+    <div class="cap right" data-in=".385" data-out=".545"><h2>김 한 장 폭 덮고</h2><p>등 뒤에서부터 포근하게 감싸요.</p></div>
+    <div class="cap left" data-in=".575" data-out=".715"><h2>계란까지 얹으면</h2><p>한 바퀴 돌아서 머리 위에 착.</p></div>
+    <p class="say" aria-hidden="true">…5분만 더</p>
+    <p class="lead">밥 먹고 솔솔 오는 낮잠 같은<br>삼각김밥 친구, 라이스냅.</p>
+    <p class="hint"><span>스크롤해서 깨우기</span></p>
+    <p class="load" role="status"></p>
+  </div>
+</section>
+
+<!-- 움직임을 줄인 화면, 자바스크립트가 꺼진 화면용 -->
+<section class="still" aria-label="밥, 김, 계란이 삼각김밥 캐릭터가 되는 과정">
+  <h1>RICENAP</h1>
+  <ol>
+    <li><img src="assets/stills/s1.webp" alt="밥 한 더미, 김 한 장, 계란 프라이" width="640" height="640"><p>밥, 김, 계란.</p></li>
+    <li><img src="assets/stills/s2.webp" alt="세모 모양으로 뭉친 밥" width="640" height="640"><p>밥알이 꼬물꼬물 모여서</p></li>
+    <li><img src="assets/stills/s3.webp" alt="김으로 감싼 삼각김밥" width="640" height="640"><p>김 한 장 폭 덮고</p></li>
+    <li><img src="assets/stills/s4.webp" alt="계란을 머리에 얹은 졸린 삼각김밥 캐릭터" width="640" height="640"><p>계란까지 얹으면 라이스냅.</p></li>
+  </ol>
+</section>
+
+<!-- 2. 한 문장 -->
+<section class="story" id="story">
+  <p class="big">밥은 먹었고, 김은 덮었고, 계란도 얹었으니 이제 잘 일만 남았다.</p>
+</section>
+
+<!-- 3. 재료 -->
+<section class="parts" id="parts" aria-label="재료">
+  <article class="rice" tabindex="0"><img src="assets/stills/rice.webp" alt="윤기 나는 밥알을 가까이 본 모습" loading="lazy"><div><h2>밥</h2><p>속살이자 얼굴. 볼은 늘 발그레해요.</p></div></article>
+  <article class="gim" tabindex="0"><img src="assets/stills/gim.webp" alt="김의 결을 가까이 본 모습" loading="lazy"><div><h2>김</h2><p>잠옷. 등에 똑딱단추가 두 개 있어요.</p></div></article>
+  <article class="egg" tabindex="0"><img src="assets/stills/egg.webp" alt="반들반들한 계란 프라이 노른자" loading="lazy"><div><h2>계란</h2><p>모자. 언제나 한쪽으로 삐딱해요.</p></div></article>
+</section>
+
+<!-- 4. 돌려 보기 -->
+<section class="spin" id="spin">
+  <div class="txt"><h2>한 바퀴<br>돌려 보세요</h2><p>잡고 옆으로 밀면 돌아가요. 어디서 봐도 졸려요.</p></div>
+  <div class="turn">
+    <canvas id="turn" width="1000" height="1000" role="img" aria-label="돌려 볼 수 있는 라이스냅 캐릭터"></canvas>
+    <p class="tag" data-from="-40" data-to="40" style="--x:73%;--y:43%">반쯤 뜬 눈</p>
+    <p class="tag" data-from="60" data-to="120" style="--x:66%;--y:62%">짧은 팔</p>
+    <p class="tag" data-from="150" data-to="210" style="--x:62%;--y:52%">똑딱단추 두 개</p>
+    <p class="tag" data-from="240" data-to="300" style="--x:27%;--y:62%">빵빵한 옆구리</p>
+  </div>
+  <label class="dial"><span>각도</span><input id="deg" type="range" min="0" max="360" value="0" step="1" aria-label="캐릭터 돌리기"></label>
+</section>
+
+<!-- 5. 김 벗기기: 사용자가 준 캐릭터 시트 원본 -->
+<section class="peel" id="peel">
+  <div class="cmp">
+    <img src="assets/stills/bare.webp" alt="김 옷을 벗은 라이스냅, 밥알 무늬 몸" width="1000" height="1000">
+    <img class="on" src="assets/stills/full.webp" alt="김 옷을 입고 계란을 얹은 라이스냅" width="1000" height="1000">
+    <i class="bar" aria-hidden="true"></i>
+    <input id="wipe" type="range" min="0" max="100" value="58" aria-label="김 옷 벗기기">
+  </div>
+  <div class="txt"><h2>김을 벗기면<br>그냥 밥이에요</h2><p>옷 갈아입는 중이니 살살 밀어 주세요.</p></div>
+</section>
+
+<!-- 6. 다시 자기 -->
+<section class="bye" id="bye">
+  <p class="poster" aria-hidden="true">RICENAP</p>
+  <button class="poke" type="button" aria-label="자는 라이스냅 건드리기"><img src="assets/stills/sleep.webp" alt="눈을 감고 자는 라이스냅" width="1000" height="1000"><img class="up" src="assets/stills/awake.webp" alt="" width="1000" height="1000"></button>
+  <div class="zs" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
+  <div class="end"><h2>그럼, 다시 잘게요</h2><a class="btn" href="#top">처음부터 다시 깨우기</a></div>
+</section>
+</main>
+
+<footer><span>RICENAP</span><span>밥 먹고 낮잠</span></footer>
+<script src="main.js"></script>
+</body>
+</html>
