@@ -175,7 +175,17 @@ const big = $('.big'); let words = [];
 if (!calm) { const t = big.textContent; big.textContent = ''; t.split(' ').forEach((s, i) => { if (i) big.append(' '); const e = document.createElement('span'); e.textContent = s; big.append(e); words.push(e); }); }
 
 /* 화면 갱신 */
-const darkSecs = $$('.story, .gim, footer');
+/* 메뉴: 첫 장면에서는 늘 보인다. 그 아래에서는 내려갈 때 숨고, 올라갈 때 구역 색 띠와 함께 나와서 제목과 겹치지 않는다 */
+const bands = [['.make', 'yolk'], ['.still', 'cream'], ['.story', 'nori'], ['.parts', 'nori'], ['.spin', 'cream'], ['.peel', 'blush'], ['.bye', 'yolk'], ['footer', 'nori']].map(([s, c]) => [$(s), c]);
+let lastY = scrollY, away = false;
+function drawNav() {
+  const y = scrollY, m = make.getBoundingClientRect(), pinned = y <= 0 || (m.height && m.bottom >= innerHeight - 1);
+  if (pinned) { away = false; lastY = y; }
+  else if (Math.abs(y - lastY) > 6) { away = y > lastY; lastY = y; }
+  const at = bands.find(([s]) => { const b = s.getBoundingClientRect(); return b.height && b.top <= 34 && b.bottom > 34; });
+  nav.classList.toggle('away', away); nav.classList.toggle('solid', !pinned);
+  if (at) nav.dataset.band = at[1];
+}
 let then = 0;
 function tick(now) {
   const dt = Math.max(1, Math.min(50, now - then || 16)); then = now;
@@ -196,7 +206,7 @@ function tick(now) {
     drawTurn();
   }
   drawWipe(dt);
-  nav.classList.toggle('dark', darkSecs.some(s => { const b = s.getBoundingClientRect(); return b.top < 40 && b.bottom > 40 && b.left < 60; }));
+  drawNav();
   requestAnimationFrame(tick);
 }
 const size = () => { fit(cv, small ? 720 : 1200); fit(tc, small ? 720 : 1000); dirty = tdirty = true; };

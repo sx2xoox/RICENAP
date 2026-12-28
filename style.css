@@ -27,8 +27,12 @@ a{color:inherit}
 .nav nav{display:flex;gap:2px;background:var(--nori);color:var(--rice);border-radius:99px;padding:4px}
 .nav nav a{padding:9px 16px;border-radius:99px;font-size:15px;font-weight:600;line-height:1.4}
 .nav nav a:hover{background:var(--yolk);color:var(--nori)}
-.nav.dark .logo{color:var(--rice)}
-.nav.dark nav{background:var(--rice);color:var(--nori)}
+.nav{transition:transform .3s ease,background-color .2s}
+.nav.away:not(:has(:focus-visible)){transform:translateY(-100%)}
+.nav.solid{background:var(--band,var(--cream))}
+.nav[data-band=yolk]{--band:var(--yolk)}.nav[data-band=blush]{--band:var(--blush)}.nav[data-band=nori]{--band:var(--nori)}
+.nav.solid[data-band=nori] .logo{color:var(--rice)}
+.nav.solid[data-band=nori] nav{background:var(--rice);color:var(--nori)}
 
 /* 1 */
 .make{height:760vh;height:760svh}
