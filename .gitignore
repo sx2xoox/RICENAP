@@ -1,0 +1,4 @@
+node_modules/
+v/
+tools/scene/final/
+__pycache__/
