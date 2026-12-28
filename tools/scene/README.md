@@ -4,11 +4,12 @@
 
 ```
 python3 -m venv v && v/bin/pip install bpy pillow scipy opencv-python-headless
-v/bin/python batch.py          # final/f*.png 145장, r*.png 24장 (4코어에서 약 2시간)
+v/bin/python batch.py          # final/f*.png 176장, r*.png 48장 (4코어에서 약 2시간)
 v/bin/python extras.py sleep   # 눈 감은 모습
 v/bin/python extras.py rice egg
 v/bin/python extras.py gim     # 재료 확대
 v/bin/python build.py          # 그림자를 다듬고 assets 폴더에 webp로 저장
+v/bin/python flow.py           # 장면 사이 움직임 지도(assets/flow). 장면이 바뀌면 꼭 다시 만들기
 ```
 
 - `rn.py` 몸 모양(밥더미, 삼각형, 인형), 털, 재질 도구

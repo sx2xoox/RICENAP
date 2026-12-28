@@ -7,7 +7,8 @@ def fresh(s,d): return os.path.exists(s) and (not os.path.exists(d) or os.path.g
 def ok(p):
     try: Image.open(p).load(); return True
     except Exception: return False
-names=sorted(['%03d'%i for i in range(100)]+['%03dh'%i for i in [*range(14,30),*range(41,70)]])  # main.js의 beats와 같은 순서
+from beats import QUARTERS,quarter
+names=sorted(['%03d'%i for i in range(100)]+['%03dh'%i for i in [*range(14,30),*range(41,70),13,73,85]]+[quarter(f) for f in QUARTERS])  # main.js의 beats와 같은 순서
 for n,nm in enumerate(names):
     p=F+'f'+nm+'.png'; i='%03d'%n
     if fresh(p,R+f'scene/d/{i}.webp') and ok(p):

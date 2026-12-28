@@ -41,6 +41,7 @@
     <p class="say" aria-hidden="true">…5분만 더</p>
     <p class="lead">밥 먹고 솔솔 오는 낮잠 같은<br>삼각김밥 친구, 라이스냅.</p>
     <p class="hint"><span>스크롤해서 깨우기</span></p>
+    <div class="steps" role="group" aria-label="장면 바로 가기"><button type="button" data-from="4" data-to="33">밥</button><button type="button" data-from="34" data-to="58">김</button><button type="button" data-from="59" data-to="70">계란</button><button type="button" data-from="71" data-to="99">라이스냅</button></div>
     <p class="load" role="status"></p>
   </div>
 </section>
@@ -58,7 +59,7 @@
 
 <!-- 2. 한 문장 -->
 <section class="story" id="story">
-  <p class="big">밥은 먹었고, 김은 덮었고, 계란도 얹었으니 이제 잘 일만 남았다.</p>
+  <p class="big">밥은 먹었고, 김은 덮었고, 계란도 얹었으니 이제 잘&nbsp;일만 남았다.</p>
 </section>
 
 <!-- 3. 재료 -->
@@ -78,7 +79,8 @@
     <p class="tag" data-from="150" data-to="210" style="--x:62%;--y:52%">똑딱단추 두 개</p>
     <p class="tag" data-from="240" data-to="300" style="--x:27%;--y:62%">빵빵한 옆구리</p>
   </div>
-  <label class="dial"><span>각도</span><input id="deg" type="range" min="0" max="360" value="0" step="1" aria-label="캐릭터 돌리기"></label>
+  <div class="views" role="group" aria-label="보는 방향"><button type="button" data-deg="0">앞</button><button type="button" data-deg="90">옆</button><button type="button" data-deg="180">뒤</button></div>
+  <label class="dial"><span>각도</span><input id="deg" type="range" min="0" max="360" value="0" step="any" aria-label="캐릭터 돌리기"></label>
 </section>
 
 <!-- 5. 김 벗기기: 사용자가 준 캐릭터 시트 원본 -->
@@ -87,7 +89,7 @@
     <img src="assets/stills/bare.webp" alt="김 옷을 벗은 라이스냅, 밥알 무늬 몸" width="1000" height="1000">
     <img class="on" src="assets/stills/full.webp" alt="김 옷을 입고 계란을 얹은 라이스냅" width="1000" height="1000">
     <i class="bar" aria-hidden="true"></i>
-    <input id="wipe" type="range" min="0" max="100" value="58" aria-label="김 옷 벗기기">
+    <input id="wipe" type="range" min="0" max="100" value="58" step="any" aria-label="김 옷 벗기기">
   </div>
   <div class="txt"><h2>김을 벗기면<br>그냥 밥이에요</h2><p>옷 갈아입는 중이니 살살 밀어 주세요.</p></div>
 </section>
