@@ -28,12 +28,66 @@ function fit(cv, max) {
   const s = Math.min(max, Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2))) || max;
   if (cv.width !== s) cv.width = cv.height = s;
 }
+
+/* 두 장 사이를 이어 그리기: 픽셀이 움직인 방향(assets/flow, tools/scene/flow.py)을 따라 앞뒤 장을 밀어서 겹친다.
+   WebGL이 없거나 파일로 바로 열면(브라우저가 막는다) 가까운 한 장을 그대로 그린다 */
+const VS = 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0,1);}';
+const FS = `precision highp float;varying vec2 u;uniform sampler2D A,B,M;uniform vec2 g,o;uniform float t;
+vec2 mv(vec2 q,float s){q=(clamp(q,.5/96.,1.-.5/96.)+vec2(o.x*2.+s,o.y))/g;vec3 c=texture2D(M,q).rgb;return (c.rg*255.-128.)/127.*c.b*.25;}
+vec4 at(sampler2D T,vec2 q){vec2 i=step(vec2(0.),q)*step(q,vec2(1.));return texture2D(T,q)*i.x*i.y;}
+void main(){if(t<=0.){gl_FragColor=at(A,u);return;}
+vec2 a=u-t*mv(u,0.);a=u-t*mv(a,0.);vec2 b=u-(1.-t)*mv(u,1.);b=u-(1.-t)*mv(b,1.);
+gl_FragColor=mix(at(A,a),at(B,b),smoothstep(.1,.9,t));}`;
+function painter(cv, flowSrc) {
+  const gl = location.protocol !== 'file:' && cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl) {
+    const c = cv.getContext('2d');
+    return { ready: () => false, draw(a) { c.clearRect(0, 0, cv.width, cv.height); c.drawImage(a, 0, 0, cv.width, cv.height); } };
+  }
+  const flow = new Image(); let L, pool, map;
+  const tex = (unit, img, pre) => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); return t;
+  };
+  const init = () => {
+    const pr = gl.createProgram();
+    for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(pr, h); }
+    gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    L = {}; for (const n of ['A', 'B', 'M', 'g', 'o', 't']) L[n] = gl.getUniformLocation(pr, n);
+    gl.uniform1i(L.A, 0); gl.uniform1i(L.B, 1); gl.uniform1i(L.M, 2);
+    pool = new Map(); map = null; setFlow();
+  };
+  const setFlow = () => { if (!flow.naturalWidth || gl.isContextLost()) return; map = tex(2, flow, false); gl.uniform2f(L.g, flow.naturalWidth / 96, flow.naturalHeight / 96); };
+  const bind = (unit, img) => {   // 최근에 쓴 네 장만 그래픽 메모리에 둔다
+    let t = pool.get(img);
+    if (t) { pool.delete(img); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+    else { t = tex(unit, img, true); if (pool.size > 3) { const [k, old] = pool.entries().next().value; gl.deleteTexture(old); pool.delete(k); } }
+    pool.set(img, t);
+  };
+  init(); flow.onload = setFlow; flow.src = flowSrc;
+  cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', init);
+  return {
+    ready: () => !!map,
+    /* a에서 b로 t만큼 간 모습. pair는 flow 그림 안의 순서 */
+    draw(a, b, t = 0, pair = 0) {
+      if (gl.isContextLost()) return;
+      const go = b && map && t > 0; gl.viewport(0, 0, cv.width, cv.height); bind(0, a); if (go) bind(1, b);
+      gl.uniform1f(L.t, go ? t : 0); gl.uniform2f(L.o, pair % 12, Math.floor(pair / 12)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+  };
+}
 const small = Math.min(innerWidth, innerHeight) < 600;
 
 /* 1. 재료 → 캐릭터 */
 const LAST = 99, END_T = .97, beats = [];
-for (let i = 0; i <= LAST; i++) { beats.push(i); if ((i >= 14 && i < 30) || (i >= 41 && i < 70)) beats.push(i + .5); } // 빠른 구간은 촘촘하게
-const stage = $('.stage'), make = $('.make'), cv = $('#scene'), cx = cv.getContext('2d');
+for (let i = 0; i <= LAST; i++) { beats.push(i); if ((i >= 14 && i < 30) || (i >= 41 && i < 70) || [13, 73, 85].includes(i)) beats.push(i + .5); }
+for (const [a, b] of [[15.75, 23.25], [48.75, 50.25], [56.75, 57.25], [58.75, 59.25], [60.25, 61.75]]) for (let f = a; f <= b; f += .5) beats.push(f); // 빠른 구간은 더 촘촘하게
+beats.sort((a, b) => a - b);
+const stage = $('.stage'), make = $('.make'), cv = $('#scene'), pen = painter(cv, 'assets/flow/scene.webp');
 const wl = $('.w.l'), wr = $('.w.r'), yolk = $('.yolk'), poster = $('.stage .poster'), caps = $$('.cap'), say = $('.say'), lead = $('.lead'), hint = $('.hint'), zs = $('.stage .zs'), load = $('.load'), nav = $('.nav');
 const nap = new Image(); nap.src = 'assets/stills/sleep.webp';
 let blink = 0, cur = -1, drawn = -1, dirty = true, mx = 0, my = 0, px = 0, py = 0;
@@ -45,12 +99,14 @@ function draw(f) {
   /* 다 만들어지면 가끔 눈을 감는다 */
   const now = performance.now(), shut = f > LAST - .4 && nap.naturalWidth && now % 4200 > 3950;
   if (shut !== blink) { blink = shut; dirty = true; }
-  let i = 0; while (i < beats.length - 1 && beats[i + 1] - f < f - beats[i]) i++;
-  if (!dirty && i === drawn) return;
-  const g = film.near(i), w = cv.width;
-  if (!g) return;
-  cx.clearRect(0, 0, w, w); cx.drawImage(shut ? nap : g, 0, 0, w, w);
-  drawn = i; dirty = false;
+  let i = 0; while (i < beats.length - 2 && beats[i + 1] <= f) i++;
+  const pos = i + clamp((f - beats[i]) / (beats[i + 1] - beats[i]));
+  if (!dirty && Math.abs(pos - drawn) < .004) return;
+  const a = film.get(i), b = film.get(i + 1);
+  if (shut) pen.draw(nap);
+  else if (a && b && pen.ready()) pen.draw(a, b, pos - i, i);
+  else { const g = film.near(Math.round(pos)); if (!g) return; pen.draw(g); }
+  drawn = pos; dirty = false;
 }
 function layout(p) {
   const f = clamp((p - .015) / .875) * LAST, t = f / LAST * END_T, wide = innerWidth > innerHeight && innerWidth > 820;
@@ -81,28 +137,32 @@ function layout(p) {
 }
 
 /* 4. 돌려 보기 */
-const SPIN = 24, tc = $('#turn'), tx = tc.getContext('2d'), deg = $('#deg'), tags = $$('.tag');
-let ang = 0, vel = 0, held = false, spun = false, lastA = NaN, tdirty = true;
+const SPIN = 48, tc = $('#turn'), tpen = painter(tc, 'assets/flow/spin.webp'), deg = $('#deg'), tags = $$('.tag');
+let ang = 0, goal = 0, vel = 0, moved = 0, held = false, spun = false, lastA = NaN, tdirty = true;
 const turn = strip('assets/spin', SPIN, () => { tdirty = true; });
 function drawTurn() {
   if (lastA === ang && !tdirty) return;
-  const a = ((ang % 360) + 360) % 360, i = Math.round(a / 360 * SPIN) % SPIN, g = turn.near(i), w = tc.width;
-  if (!g) return;
-  tx.clearRect(0, 0, w, w); tx.drawImage(g, 0, 0, w, w);
+  const a = ((ang % 360) + 360) % 360, pos = a / 360 * SPIN, i = Math.floor(pos) % SPIN, p = turn.get(i), q = turn.get((i + 1) % SPIN);
+  if (p && q && tpen.ready()) tpen.draw(p, q, pos - Math.floor(pos), i);
+  else { const g = turn.near(Math.round(pos) % SPIN); if (!g) return; tpen.draw(g); }
   for (const q of tags) { const lo = +q.dataset.from, hi = +q.dataset.to, v = lo < 0 && a > 180 ? a - 360 : a; q.classList.toggle('on', v >= lo && v <= hi); }
-  if (document.activeElement !== deg || held) deg.value = Math.round(a);
+  if (document.activeElement !== deg || held) deg.value = a;
   lastA = ang; tdirty = false;
 }
 {
   const el = $('.turn'); let x = 0;
-  el.addEventListener('pointerdown', e => { held = spun = true; x = e.clientX; vel = 0; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointermove', e => { if (!held) return; const d = (e.clientX - x) * -.55; x = e.clientX; ang += d; vel = d; });
+  el.addEventListener('pointerdown', e => { held = spun = true; x = e.clientX; vel = moved = 0; goal = ang; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!held) return; const d = (e.clientX - x) * -.55; x = e.clientX; goal += d; moved += d; });
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
-  deg.addEventListener('input', () => { spun = true; vel = 0; ang = +deg.value; });
+  deg.addEventListener('input', () => { spun = true; vel = 0; goal = +deg.value + 360 * Math.round((ang - deg.value) / 360); });
 }
 
-/* 5. 김 벗기기 */
-{ const w = $('#wipe'), c = $('.cmp'), set = () => c.style.setProperty('--p', w.value + '%'); w.addEventListener('input', set); set(); }
+/* 5. 김 벗기기: 손을 따라 부드럽게 쫓아간다 */
+const wipe = $('#wipe'), cmp = $('.cmp'); let wp = +wipe.value, wd = NaN;
+function drawWipe(dt) {
+  const to = +wipe.value; wp = calm || Math.abs(to - wp) < .02 ? to : wp + (to - wp) * (1 - Math.exp(-dt / 70));
+  if (wp !== wd) { cmp.style.setProperty('--p', wp + '%'); wd = wp; }
+}
 
 /* 6. 건드리면 깬다 */
 {
@@ -118,7 +178,7 @@ if (!calm) { const t = big.textContent; big.textContent = ''; t.split(' ').forEa
 const darkSecs = $$('.story, .gim, footer');
 let then = 0;
 function tick(now) {
-  const dt = Math.min(50, now - then || 16); then = now;
+  const dt = Math.max(1, Math.min(50, now - then || 16)); then = now;
   if (!calm) {
     const r = make.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
     cur = cur < 0 ? p : Math.abs(p - cur) < .0002 ? p : cur + (p - cur) * (1 - Math.exp(-dt / 95));
@@ -128,12 +188,14 @@ function tick(now) {
   }
   const tr = tc.getBoundingClientRect();
   if (tr.bottom > 0 && tr.top < innerHeight) {
-    if (!held) {
-      if (Math.abs(vel) > .02) { ang += vel; vel *= Math.pow(.94, dt / 16); }
-      else if (!spun && !calm) ang += dt * .018;
-    }
+    /* vel은 1ms에 도는 각도. 화면 주사율이 달라도 같은 빠르기로 돈다 */
+    if (held) { vel += (moved / dt - vel) * (1 - Math.exp(-dt / 50)); moved = 0; }
+    else if (Math.abs(vel) > .001) { goal += vel * dt; vel *= Math.exp(-dt / 320); }
+    else if (!spun && !calm) goal += dt * .018;
+    ang = calm || Math.abs(goal - ang) < .01 ? goal : ang + (goal - ang) * (1 - Math.exp(-dt / 45));
     drawTurn();
   }
+  drawWipe(dt);
   nav.classList.toggle('dark', darkSecs.some(s => { const b = s.getBoundingClientRect(); return b.top < 40 && b.bottom > 40 && b.left < 60; }));
   requestAnimationFrame(tick);
 }
