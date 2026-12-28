@@ -90,7 +90,7 @@ beats.sort((a, b) => a - b);
 const stage = $('.stage'), make = $('.make'), cv = $('#scene'), pen = painter(cv, 'assets/flow/scene.webp');
 const wl = $('.w.l'), wr = $('.w.r'), yolk = $('.yolk'), poster = $('.stage .poster'), caps = $$('.cap'), say = $('.say'), lead = $('.lead'), hint = $('.hint'), zs = $('.stage .zs'), load = $('.load'), nav = $('.nav');
 const nap = new Image(); nap.src = 'assets/stills/sleep.webp';
-let blink = 0, cur = -1, drawn = -1, dirty = true, mx = 0, my = 0, px = 0, py = 0;
+let poked = 0, whole = false, blink = 0, cur = -1, drawn = -1, dirty = true, mx = 0, my = 0, px = 0, py = 0;
 const film = strip(`assets/scene/${small ? 'm' : 'd'}`, beats.length, (d, n) => {
   dirty = true;
   load.textContent = d < n ? `밥 짓는 중 ${Math.round(d / n * 100)}%` : '';
@@ -124,7 +124,9 @@ function layout(p) {
   /* 문구가 있는 쪽 반대로 그림을 살짝 비켜 준다 */
   const shift = wide ? ((1 - span(.02, .12, t)) + span(.06, .15, t) - 2 * span(.32, .40, t) + 2 * span(.535, .60, t) - span(.72, .82, t)) * 9 : 0;
   px += (mx - px) * .06; py += (my - py) * .06;
-  cv.style.transform = `translate(calc(${shift}vw + ${px}px),${py}px)`;
+  const age = (performance.now() - poked) / 1000, j = poked && age < 1.2 ? Math.exp(-age * 4.5) * Math.sin(age * 24) * .07 : 0;
+  cv.style.transform = `translate(calc(${shift}vw + ${px}px),${py}px) scale(${1 + j * .6},${1 - j})`;
+  whole = f > LAST - 1; cv.classList.toggle('pokable', whole);
   for (const c of caps) {
     const a = +c.dataset.in, b = +c.dataset.out, o = span(a, a + .035, t) * (1 - span(b - .03, b, t)), dy = (1 - span(a, a + .05, t)) * 40 - span(b - .03, b, t) * 40;
     c.style.opacity = o; c.style.visibility = o > .01 ? 'visible' : 'hidden';
@@ -142,6 +144,18 @@ function layout(p) {
   lead.style.opacity = first; hint.style.opacity = first; zs.style.opacity = 1 - span(.03, .09, t);
 }
 
+/* 완성된 캐릭터를 누르면 말랑거리고 밥알이 튄다 */
+const lines = ['…5분만 더', '간지러워요', '이불 덮는 중', '진짜 5분만']; let pokes = 0;
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .55;
+  if (!whole || Math.hypot(x / .36, y / .42) > 1) return;
+  poked = performance.now(); say.textContent = lines[++pokes % lines.length];
+  for (let i = 0; i < 14; i++) {
+    const g = document.createElement('i'), a = -Math.PI * (.1 + .8 * Math.random()), d = 90 + 150 * Math.random(), dx = Math.cos(a) * d, dy = Math.sin(a) * d, w = Math.random() * 360;
+    g.className = 'grain'; g.style.left = e.clientX + 'px'; g.style.top = e.clientY - stage.getBoundingClientRect().top + 'px'; stage.append(g);
+    g.animate([{ transform: `translate(0,0) rotate(${w}deg)` }, { transform: `translate(${dx}px,${dy}px) rotate(${w + 200}deg)`, easing: 'ease-in', offset: .4 }, { transform: `translate(${dx * 1.5}px,${dy + 320}px) rotate(${w + 480}deg)`, opacity: 0 }], { duration: 900 + 400 * Math.random(), easing: 'ease-out' }).onfinish = () => g.remove();
+  }
+});
 const steps = $('.steps'), stepBtns = $$('.steps button');
 for (const b of stepBtns) b.addEventListener('click', () => scrollTo({ top: make.offsetTop + toScroll(+b.dataset.to) * (make.offsetHeight - innerHeight), behavior: 'smooth' }));
 
