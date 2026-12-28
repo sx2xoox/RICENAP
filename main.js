@@ -9,12 +9,12 @@ root.classList.add(calm ? 'no-anim' : 'js');
 function strip(dir, n, onload) {
   const im = Array(n), order = [], ok = i => im[i] && im[i].ready;
   for (const st of [n - 1, 24, 12, 6, 3, 2, 1]) for (let i = 0; i < n; i += st) if (!order.includes(i)) order.push(i);
-  let next = 0, done = 0;
+  let next = 0, done = 0, last = -1;
   const pull = () => {
     if (next >= n) return;
     const i = order[next++], g = im[i] = new Image();
     const end = good => { g.ready = good; done++; onload(done, n, i); pull(); };
-    g.onload = () => (g.decode ? g.decode() : Promise.resolve()).then(() => end(true), () => end(true));
+    g.onload = () => end(true);
     g.onerror = () => end(false);
     g.src = `${dir}/${String(i).padStart(3, '0')}.webp`;
   };
@@ -22,6 +22,8 @@ function strip(dir, n, onload) {
     start() { for (let k = 0; k < 8; k++) pull(); },
     near(i) { for (let d = 0; d < n; d++) { if (ok(i - d)) return im[i - d]; if (ok(i + d)) return im[i + d]; } },
     get: i => ok(i) ? im[i] : null,
+    /* 곧 쓸 몇 장만 미리 풀어 둔다. 전부 풀면 휴대폰 메모리가 모자랄 수 있다 */
+    warm(i, loop) { if (i === last) return; last = i; for (const d of [0, 1, -1, 2, -2, 3]) { const k = loop ? (i + d + n) % n : i + d; if (ok(k) && im[k].decode) im[k].decode().catch(() => {}); } },
   };
 }
 function fit(cv, max) {
@@ -102,6 +104,7 @@ function draw(f) {
   let i = 0; while (i < beats.length - 2 && beats[i + 1] <= f) i++;
   const pos = i + clamp((f - beats[i]) / (beats[i + 1] - beats[i]));
   if (!dirty && Math.abs(pos - drawn) < .004) return;
+  film.warm(i);
   const a = film.get(i), b = film.get(i + 1);
   if (shut) pen.draw(nap);
   else if (a && b && pen.ready()) pen.draw(a, b, pos - i, i);
@@ -167,6 +170,7 @@ const turn = strip('assets/spin', SPIN, () => { tdirty = true; });
 function drawTurn() {
   if (lastA === ang && !tdirty) return;
   const a = ((ang % 360) + 360) % 360, pos = a / 360 * SPIN, i = Math.floor(pos) % SPIN, p = turn.get(i), q = turn.get((i + 1) % SPIN);
+  turn.warm(i, true);
   if (p && q && tpen.ready()) tpen.draw(p, q, pos - Math.floor(pos), i);
   else { const g = turn.near(Math.round(pos) % SPIN); if (!g) return; tpen.draw(g); }
   for (const q of tags) { const lo = +q.dataset.from, hi = +q.dataset.to, v = lo < 0 && a > 180 ? a - 360 : a; q.classList.toggle('on', v >= lo && v <= hi); }
