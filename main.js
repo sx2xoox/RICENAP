@@ -108,8 +108,12 @@ function draw(f) {
   else { const g = film.near(Math.round(pos)); if (!g) return; pen.draw(g); }
   drawn = pos; dirty = false;
 }
+/* 스크롤 → 장면. 얼굴이 아직 비어 있는 구간(76~92)은 빨리 지나간다 */
+const PACE = [[0, 0], [.80, .76], [.885, .92], [1, 1]];
+const along = (x, a, b) => { let i = 1; while (i < PACE.length - 1 && x > PACE[i][a]) i++; const p = PACE[i - 1], q = PACE[i]; return p[b] + (q[b] - p[b]) * clamp((x - p[a]) / (q[a] - p[a])); };
+const toFrame = p => along(clamp((p - .015) / .875), 0, 1) * LAST, toScroll = f => along(f / LAST, 1, 0) * .875 + .015;
 function layout(p) {
-  const f = clamp((p - .015) / .875) * LAST, t = f / LAST * END_T, wide = innerWidth > innerHeight && innerWidth > 820;
+  const f = toFrame(p), t = f / LAST * END_T, wide = innerWidth > innerHeight && innerWidth > 820;
   draw(f);
   const out = span(.02, .17, t), W = innerWidth, H = innerHeight;
   if (wide) {
