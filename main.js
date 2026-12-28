@@ -137,8 +137,13 @@ function layout(p) {
   poster.style.opacity = fin; poster.style.transform = `translateY(${(1 - fin) * 12}vh)`;
   const s = clamp((p - .915) / .03); say.style.opacity = s; say.style.transform = `scale(${.6 + .4 * s})`;
   const first = 1 - span(.0, .05, t);
+  steps.classList.toggle('off', t < .04);
+  for (const b of stepBtns) b.style.setProperty('--v', clamp((f - b.dataset.from) / (b.dataset.to - b.dataset.from)));
   lead.style.opacity = first; hint.style.opacity = first; zs.style.opacity = 1 - span(.03, .09, t);
 }
+
+const steps = $('.steps'), stepBtns = $$('.steps button');
+for (const b of stepBtns) b.addEventListener('click', () => scrollTo({ top: make.offsetTop + toScroll(+b.dataset.to) * (make.offsetHeight - innerHeight), behavior: 'smooth' }));
 
 /* 4. 돌려 보기 */
 const SPIN = 48, tc = $('#turn'), tpen = painter(tc, 'assets/flow/spin.webp'), deg = $('#deg'), tags = $$('.tag');
