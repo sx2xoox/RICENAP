@@ -126,6 +126,10 @@ input[type=range]::-moz-range-thumb{width:34px;height:34px;border:0;border-radiu
 .btn:hover{transform:scale(1.05)}
 footer{display:flex;justify-content:space-between;background:var(--nori);color:var(--rice);padding:26px var(--pad);font-weight:600}
 footer span:first-child{font-family:var(--head);font-weight:400;font-size:20px}
+/* 사진 위 글자가 읽히도록 글자 뒤만 재료 색으로 옅게 깐다 */
+.parts article::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,var(--veil) 72%)}
+.parts article div{z-index:1}
+.rice{--veil:#f3f0e8f2}.gim{--veil:#23261bd9}.egg{--veil:#f6bf3ff2}
 
 @media(max-width:820px),(max-aspect-ratio:1/1){
   .nav nav a{padding:8px 12px;font-size:14px}
