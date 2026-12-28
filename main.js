@@ -189,7 +189,7 @@ function tick(now) {
   const tr = tc.getBoundingClientRect();
   if (tr.bottom > 0 && tr.top < innerHeight) {
     /* vel은 1ms에 도는 각도. 화면 주사율이 달라도 같은 빠르기로 돈다 */
-    if (held) { vel += (moved / dt - vel) * (1 - Math.exp(-dt / 50)); moved = 0; }
+    if (held) { vel += (moved / dt - vel) * (1 - Math.exp(-dt / 50)); vel = clamp(vel, -.4, .4); moved = 0; }
     else if (Math.abs(vel) > .001) { goal += vel * dt; vel *= Math.exp(-dt / 320); }
     else if (!spun && !calm) goal += dt * .018;
     ang = calm || Math.abs(goal - ang) < .01 ? goal : ang + (goal - ang) * (1 - Math.exp(-dt / 45));
