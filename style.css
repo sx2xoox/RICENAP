@@ -131,7 +131,7 @@ footer span:first-child{font-family:var(--head);font-weight:400;font-size:20px}
 .parts article::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,var(--veil) 72%)}
 .parts article div{z-index:1}
 .rice{--veil:#f3f0e8f2}.gim{--veil:#23261bd9}.egg{--veil:#f6bf3ff2}
-.steps{position:absolute;left:50%;bottom:clamp(20px,4svh,40px);transform:translateX(-50%);display:flex;background:var(--nori);color:var(--rice);border-radius:99px;padding:4px;transition:opacity .3s,visibility .3s}
+.steps{position:absolute;left:var(--pad);bottom:clamp(20px,4svh,40px);display:flex;background:var(--nori);color:var(--rice);border-radius:99px;padding:4px;transition:opacity .3s,visibility .3s}
 .steps.off{opacity:0;visibility:hidden}
 .steps button{position:relative;border:0;background:none;color:inherit;font:600 15px/1.4 var(--body);min-height:44px;padding:9px 18px;border-radius:99px;cursor:pointer;white-space:nowrap}
 .steps button::after{content:"";position:absolute;left:18px;right:18px;bottom:7px;height:3px;border-radius:3px;background:var(--yolk);transform:scaleX(var(--v,0));transform-origin:0 50%}
@@ -173,7 +173,7 @@ footer span:first-child{font-family:var(--head);font-weight:400;font-size:20px}
   .parts h2{font-size:26vw}
   .spin,.peel{grid-template-columns:minmax(0,1fr);gap:28px}
   .dial,.views{grid-column:1}
-  .steps button{padding:9px 14px}.steps button::after{left:14px;right:14px}
+  .steps{left:50%;transform:translateX(-50%)}.steps button{padding:9px 14px}.steps button::after{left:14px;right:14px}
   .stage .load{bottom:calc(clamp(20px,4svh,40px) + 60px)}
   .txt{text-align:center}.txt p{margin-inline:auto}
   .turn{width:min(108%,70svh)}

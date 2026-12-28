@@ -114,7 +114,7 @@ function draw(f) {
 /* 스크롤 → 장면. 얼굴이 아직 비어 있는 구간(76~92)은 빨리 지나간다 */
 const PACE = [[0, 0], [.80, .76], [.885, .92], [1, 1]];
 const along = (x, a, b) => { let i = 1; while (i < PACE.length - 1 && x > PACE[i][a]) i++; const p = PACE[i - 1], q = PACE[i]; return p[b] + (q[b] - p[b]) * clamp((x - p[a]) / (q[a] - p[a])); };
-const toFrame = p => along(clamp((p - .015) / .875), 0, 1) * LAST, toScroll = f => along(f / LAST, 1, 0) * .875 + .015;
+const toFrame = p => along(clamp((p - .015) / .875), 0, 1) * LAST, toScroll = f => f >= LAST ? .96 : along(f / LAST, 1, 0) * .875 + .015;
 function layout(p) {
   const f = toFrame(p), t = f / LAST * END_T, wide = innerWidth > innerHeight && innerWidth > 820;
   draw(f);
@@ -228,7 +228,7 @@ function tick(now) {
     const r = make.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
     cur = cur < 0 ? p : Math.abs(p - cur) < .0002 ? p : cur + (p - cur) * (1 - Math.exp(-dt / 95));
     if (r.bottom > -50) layout(cur);
-    const br = big.getBoundingClientRect(), q = clamp((innerHeight * .86 - br.top) / (br.height + innerHeight * .25));
+    const br = big.getBoundingClientRect(), q = clamp((innerHeight * .86 - br.top) / (br.height + innerHeight * .1));
     words.forEach((e, i) => e.classList.toggle('on', i < q * (words.length + .5)));
   }
   const tr = tc.getBoundingClientRect();
