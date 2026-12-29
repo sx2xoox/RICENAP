@@ -50,9 +50,7 @@ vec2 mv(vec2 q,float k){q=(clamp(q,.5/s,1.-.5/s)+vec2(o.x*2.+k,o.y))/g;vec3 c=te
 vec4 at(sampler2D T,vec2 q){vec2 i=step(vec2(0.),q)*step(q,vec2(1.));return texture2D(T,q)*i.x*i.y;}
 void main(){if(t<=0.){gl_FragColor=at(A,u);return;}
 vec2 a=u-t*mv(u,0.);a=u-t*mv(a,0.);vec2 b=u-(1.-t)*mv(u,1.);b=u-(1.-t)*mv(b,1.);
-// 갔다가 돌아왔을 때 제자리가 아니면 그 장에는 가려진 곳이다. 그쪽은 덜 섞어서 잔상을 줄인다
-vec2 f=mv(a,0.),h=mv(b,1.);float x=(1.-t)*exp(-60.*length(f+mv(a+f,1.)))+1e-4*(1.-t),y=t*exp(-60.*length(h+mv(b+h,0.)))+1e-4*t;
-gl_FragColor=mix(at(A,a),at(B,b),smoothstep(.1,.9,y/(x+y)));}`;
+gl_FragColor=mix(at(A,a),at(B,b),smoothstep(.1,.9,t));}`;
 const TILE = small ? 64 : 96;
 function painter(cv, name) {
   const gl = location.protocol !== 'file:' && cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -102,7 +100,7 @@ let dirty = true, tdirty = true;
 /* 1. 재료 → 캐릭터 */
 const LAST = 99, END_T = .97, beats = [];
 for (let i = 0; i <= LAST; i++) { beats.push(i); if ((i >= 14 && i < 30) || (i >= 41 && i < 70) || [13, 73, 85].includes(i)) beats.push(i + .5); }
-for (const [a, b] of [[15.75, 23.25], [48.75, 50.25], [56.75, 57.25], [58.75, 59.25], [60.25, 61.75]]) for (let f = a; f <= b; f += .5) beats.push(f); // 빠른 구간은 더 촘촘하게
+for (const [a, b] of [[15.75, 23.25], [48.75, 50.25], [55.25, 69.75]]) for (let f = a; f <= b; f += .5) beats.push(f); // 빠른 구간은 더 촘촘하게
 beats.sort((a, b) => a - b);
 const stage = $('.stage'), make = $('.make'), cv = $('#scene'), pen = painter(cv, 'scene'), steam = $('.steam'); let warm = -1;
 const wl = $('.w.l'), wr = $('.w.r'), yolk = $('.yolk'), poster = $('.stage .poster'), caps = $$('.cap'), say = $('.say'), lead = $('.lead'), hint = $('.hint'), zs = $('.stage .zs'), load = $('.load'), nav = $('.nav');

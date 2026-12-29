@@ -13,7 +13,7 @@ RICENAP 브랜드 홍보 웹사이트입니다. 스크롤하면 밥, 김, 계란
 | `main.js` | 스크롤 장면(속도는 `PACE`), 장면 버튼, 돌려 보기, 김 벗기기, 캐릭터 누르기(말풍선 문구는 `lines`), 메뉴 |
 | `combo.js` | 조합기. 파츠 이름과 출시 확정/예정은 맨 위 `PARTS`에서 바꿉니다 |
 | `lounge.js` | 편의점 야간 대기실 미리보기. 예시 글은 `SAMPLE`, 예시 인원은 `COUNT` |
-| `assets/scene/d`, `m` | 첫 장면 176장. `d`는 컴퓨터용 1000px, `m`은 휴대폰용 640px |
+| `assets/scene/d`, `m` | 첫 장면 198장. `d`는 컴퓨터용 1000px, `m`은 휴대폰용 640px |
 | `assets/spin/d`, `m` | 돌려 보기 48장(7.5도 간격). 컴퓨터용 800px, 휴대폰용 540px |
 | `assets/combo` | 조합기 그림. `밥-김.webp` 9장과 그 위에 겹치는 `top-토핑.webp` 4장 |
 | `assets/flow` | 장면 사이를 이어 그리는 데 쓰는 움직임 지도(`tools/scene/flow.py`). `-m`은 휴대폰용 |

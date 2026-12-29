@@ -14,4 +14,4 @@ if 'egg' in want:
     rice.hide_render=core.hide_render=gim.hide_render=True; camera(-10,50,2.0,.1,1.98); co.location+=Vector((0,-2.1,0)); shot('megg',900,1250); rice.hide_render=core.hide_render=gim.hide_render=False
 if 'gim' in want:
     from mathutils import Vector
-    rice.hide_render=core.hide_render=egg.hide_render=yk.hide_render=True; key.data.energy=260; bl=area('back',(.6,5.2,3.6),(-.35,1.9,2.0),2.2,900,(1,.98,.88)); camera(9,-4,1.7,2.0,-.35); co.location+=Vector((0,1.9,0)); shot('mgim',900,1250)
+    rice.hide_render=core.hide_render=egg.hide_render=yk.hide_render=True; key.data.energy=260; bl=area('back',(.6,5.2,3.6),(-.35,1.9,2.0),2.2,240,(1,.96,.86)); camera(9,-4,1.7,2.0,-.35); co.location+=Vector((0,1.9,0)); shot('mgim',900,1250)
