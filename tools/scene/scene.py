@@ -80,6 +80,7 @@ def upd_rice(t,g0,m,sinkm,squash,wr=0.):
     sz=gsize*(1-.12*sinkm); q=lerp(gfat*1.16,1.,m); bend=gbend*(1-m)
     G=np.stack([gV[None,:,0]*q[:,0:1],gV[None,:,1]*q[:,1:2]+bend[:,None]*gV[None,:,0]**2,gV[None,:,2]*q[:,2:3]],2) if m<1 else np.broadcast_to(gV[None],(NG,)+gV.shape)
     V=p[:,None]+sz[:,None,None]*(G[...,0:1]*ax[:,None]+G[...,1:2]*b2[:,None]+G[...,2:3]*c2[:,None]*(1-.25*sinkm))
+    V[...,2]+=np.maximum(0,.004+.07*wr-V[...,2].min(1))[:,None]*(1-wr)*(1-m)   # 바닥에 파묻힌 밥알은 통째로 올려놓는다
     V[...,2]=np.maximum(V[...,2],.004+.07*wr)
     if wr>0: V[...,:2]*=(1-wr*.16*(1-ss(.08,.42,V[...,2])))[...,None]
     setv(rice,squash(V.reshape(-1,3)))
