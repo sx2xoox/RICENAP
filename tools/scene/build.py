@@ -12,11 +12,13 @@ names=sorted(['%03d'%i for i in range(100)]+['%03dh'%i for i in [*range(14,30),*
 for n,nm in enumerate(names):
     p=F+'f'+nm+'.png'; i='%03d'%n
     if fresh(p,R+f'scene/d/{i}.webp') and ok(p):
-        q=post(Image.open(p),gaps=42<=int(nm[:3])<=57); q.resize((640,640),3).save(R+f'scene/m/{i}.webp',quality=80,alpha_quality=100,method=4); q.save(R+f'scene/d/{i}.webp',quality=82,alpha_quality=100,method=4)
+        q=post(Image.open(p),gaps=42<=int(nm[:3])<=57); q.resize((640,640),3).save(R+f'scene/m/{i}.webp',quality=68,alpha_quality=85,method=6); q.save(R+f'scene/d/{i}.webp',quality=82,alpha_quality=100,method=4)
 for p in sorted(glob.glob(F+'r*.png')):
     i='%03d'%int(os.path.basename(p)[1:3])
-    if fresh(p,R+f'spin/{i}.webp') and ok(p): post(Image.open(p)).resize((800,800),3).save(R+f'spin/{i}.webp',quality=84,alpha_quality=100,method=4)
-bg=(243,240,232,255)
+    if fresh(p,R+f'spin/d/{i}.webp') and ok(p): q=post(Image.open(p)); q.resize((800,800),3).save(R+f'spin/d/{i}.webp',quality=84,alpha_quality=100,method=4); q.resize((540,540),3).save(R+f'spin/m/{i}.webp',quality=72,alpha_quality=85,method=6)
+for p in sorted(glob.glob(F+'c-*.png')):   # 조합기 파츠
+    n=os.path.basename(p)[2:-4]
+    if fresh(p,R+f'combo/{n}.webp') and ok(p): a=Image.open(p).convert('RGBA'); (a if n.startswith('top-') else post(a)).save(R+f'combo/{n}.webp',quality=80,alpha_quality=95,method=6)
 for s,d,box in (('f000','s1',0),('f033','s2',0),('f058','s3',0),('f099','s4',0)):
     if fresh(F+s+'.png',R+f'stills/{d}.webp'): post(Image.open(F+s+'.png')).resize((640,640),3).save(R+f'stills/{d}.webp',quality=82)
 for s,d in (('sleep','sleep'),('f099','awake')):

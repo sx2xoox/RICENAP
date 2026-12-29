@@ -5,7 +5,9 @@
 ```
 python3 -m venv v && v/bin/pip install bpy pillow scipy opencv-python-headless
 v/bin/python batch.py          # final/f*.png 176장, r*.png 48장 (4코어에서 약 2시간)
-v/bin/python extras.py sleep   # 눈 감은 모습
+v/bin/python batch_food.py 0 1 # 음식 구간만 다시 (약 1시간)
+v/bin/python combo.py          # 조합기 파츠 c-*.png 13장
+EYES=0 v/bin/python extras.py sleep   # 눈 감은 모습. EYES=0이면 눈동자 자리까지 털을 채운다
 v/bin/python extras.py rice egg
 v/bin/python extras.py gim     # 재료 확대
 v/bin/python build.py          # 그림자를 다듬고 assets 폴더에 webp로 저장

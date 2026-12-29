@@ -74,8 +74,7 @@ def frame(t,az=None):
     CV=upd_rice(t,k['rice'],m,fz,squash,float(ss(.40,.52,t)))
     Gv=upd_gim(k['ge'],k['aw'],m,squash,k['op'])
     W,Y=upd_egg(k['egg'],fz,m,squash,max(0,bounce(tl,1.,46)))
-    rmix[0][1].inputs[6].default_value=tuple(lerp(np.array([.92,.865,.735]),np.array([.95,.875,.735]),fz))+(1,); [setattr(q[0].inputs[3],'default_value',.62*fz) for q in rmix]; rb.inputs['Roughness'].default_value=lerp(.27,.95,fz); rb.inputs['Coat Weight'].default_value=.35*(1-fz); rb.inputs['Specular IOR Level'].default_value=.5-.4*fz
-    fab.inputs[0].default_value=fz; gb.inputs['Roughness'].default_value=lerp(.42,.95,fz); gb.inputs['Specular IOR Level'].default_value=lerp(.55,.05,fz); bmp.inputs['Strength'].default_value=lerp(.55,.05,fz); msh.inputs[0].default_value=.35*(1-fz)
+    [setattr(q[0].inputs[3],'default_value',.62*fz) for q in rmix]; rice_look(fz); nori_look(fz,k['ge'])
     GN=vnorm(Gv,GF); GN=GN if (GN*(Gv-np.array([0,0,1.9]))).sum()>0 else -GN; suitF.update(Gv,fz,N=GN); 
     yolF.update(Y,fz)
     lv=limbV(k['limb']) if k['limb']>0 else None
