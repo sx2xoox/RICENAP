@@ -5,13 +5,14 @@ def env(q): return max(0.,min(1.,q))
 # ============ RICE ============
 NG=9000; NL=520
 # grain template
-def grain(nu=12,nv=9):
+def grain(nu=14,nv=11,food=False):
     th=np.linspace(0,PI,nv); ph=np.linspace(0,2*PI,nu,endpoint=False); V=[]
     for p in ph:
         for t in th:
+            if food: x=math.cos(t); r=math.sin(t)**1.08; V.append((x*.120,r*math.cos(p)*.053*(1-.12*x),r*math.sin(p)*.048*(1-.12*x))); continue   # 갓 지은 밥알: 짧고 통통하고 끝이 살짝 모인다
             r=math.sin(t)**.62; x=math.cos(t); V.append((x*.108,(r*math.cos(p))*.050*(1-.16*x)+.012*(x*x),r*math.sin(p)*.044*(1-.16*x)))
     return np.array(V),grid(nu,nv,True)
-gV,gF=grain()
+gV,gF=grain(); gVf,_=grain(food=True)
 # area-uniform params on T
 u=rng.random((60000,2)); ph=u[:,0]*2*PI; s_=u[:,1]
 e=1e-3; A=np.linalg.norm(np.cross(body(ph+e,s_,1,0)-body(ph-e,s_,1,0),body(ph,np.clip(s_+e,0,1),1,0)-body(ph,np.clip(s_-e,0,1),1,0)),axis=1)
@@ -26,7 +27,8 @@ la=(-.2+rng.random(NG)*(2*PI-1.15)); lr=1.62+rng.random(NG)**2.2*.34
 Lpos=np.stack([lr*np.cos(la),lr*np.sin(la)*.9,np.full(NG,.05)],1); 
 gtone=rng.random(NG)
 g3=np.random.default_rng(31)   # 새로 더한 무작위 값은 따로 뽑는다(rng 순서가 바뀌면 완성된 인형 모습이 달라진다)
-gfat=np.stack([.92+.30*g3.random(NG),.90+.26*g3.random(NG),.86+.24*g3.random(NG)],1); gbend=g3.normal(size=NG)*.9
+gfat=np.stack([.90+.24*g3.random(NG),.92+.20*g3.random(NG),.92+.20*g3.random(NG)],1); gbend=g3.normal(size=NG)*.55
+lump_k=nz(g3.normal(size=(14,3)))*(2.2+3.2*g3.random(14))[:,None]; lump_p=g3.random(14)*2*PI; g_in=g3.random(NG); g_jit=g3.random((NG,2))   # 밥이 덩어리져 뭉친 굴곡
 rm,rnt,rb=mat('rice'); setin(rb,Base_Color=(.92,.865,.735,1),Roughness=.27,Subsurface_Weight=.6,Subsurface_Scale=.09); rb.inputs['Subsurface Radius'].default_value=(1,.92,.78); rb.inputs['Coat Weight'].default_value=.35; rb.inputs['Coat Roughness'].default_value=.18
 geo=rnt.nodes.new('ShaderNodeNewGeometry'); rmix=[]
 prev=None
@@ -43,12 +45,12 @@ rbm=rnt.nodes.new('ShaderNodeBump'); rbm.inputs['Distance'].default_value=.02; r
 rrg=rnt.nodes.new('ShaderNodeMapRange'); rrg.inputs[1].default_value=.35; rrg.inputs[2].default_value=.65; rnt.links.new(rn.outputs[0],rrg.inputs[0]); rnt.links.new(rrg.outputs[0],rb.inputs['Roughness'])
 def rice_look(f):
     """f=0 갓 지은 밥(반투명, 찰기), f=1 인형"""
-    c=tuple(lerp(np.array([1.,.975,.90]),np.array([.95,.875,.735]),f))+(1,); rmix[0][1].inputs[6].default_value=c
-    rtm.inputs[0].default_value=1-f; rbm.inputs['Strength'].default_value=.3*(1-f)
-    rrg.inputs[3].default_value=lerp(.13,.95,f); rrg.inputs[4].default_value=lerp(.36,.95,f)
-    rb.inputs['Coat Weight'].default_value=.3*(1-f); rb.inputs['Specular IOR Level'].default_value=.55-.45*f
-    rb.inputs['Subsurface Weight'].default_value=lerp(.55,.6,f); rb.inputs['Subsurface Scale'].default_value=lerp(.055,.09,f); rb.inputs['Transmission Weight'].default_value=0
-    cb.inputs['Base Color'].default_value=tuple(lerp(np.array([.95,.93,.87]),np.array([.86,.80,.67]),f))+(1,)
+    c=tuple(lerp(np.array([.88,.85,.77]),np.array([.95,.875,.735]),f))+(1,); rmix[0][1].inputs[6].default_value=c
+    rtm.inputs[0].default_value=1-f; rbm.inputs['Strength'].default_value=.16*(1-f)
+    rrg.inputs[3].default_value=lerp(.10,.95,f); rrg.inputs[4].default_value=lerp(.27,.95,f)
+    rb.inputs['Emission Color'].default_value=(1.,.92,.74,1); rb.inputs['Emission Strength'].default_value=.02*(1-f); rb.inputs['Subsurface Radius'].default_value=(1,lerp(.86,.92,f),lerp(.62,.78,f)); rb.inputs['Coat Weight'].default_value=.7*(1-f); rb.inputs['Coat Roughness'].default_value=.10; rb.inputs['Specular IOR Level'].default_value=.55-.45*f
+    rb.inputs['Subsurface Weight'].default_value=lerp(.45,.6,f); rb.inputs['Subsurface Scale'].default_value=lerp(.07,.09,f); rb.inputs['Transmission Weight'].default_value=0
+    cb.inputs['Base Color'].default_value=tuple(lerp(np.array([.90,.85,.73]),np.array([.86,.80,.67]),f))+(1,)
 RF=(gF[None]+np.arange(NG)[:,None,None]*len(gV)).reshape(-1,4)
 rice=mkmesh('rice',np.repeat(gV[None],NG,0).reshape(-1,3),RF,rm)
 def cattr(ob,name,v,kind='FLOAT_COLOR'):
@@ -66,25 +68,29 @@ def upd_rice(t,g0,m,sinkm,squash,wr=0.):
     g=ss(0,1,np.clip(g0*1.45-gs*.45,0,1)); mid=4*g*(1-g)
     p=body(gphi,gs,g,m); n=bodyN(gphi,gs,g,m)
     p=p-n*lerp(gdep+.05+.055*wr,.088+gdep*.26,sinkm)[:,None]
+    lp=(np.sin(p@lump_k.T+lump_p)).sum(1)/3.7; p=p+n*(lp*(.105*(1-g)+.030*g)*(1-m)*(1-wr))[:,None]
+    # 더미에서는 반쯤을 안쪽으로 넣어 겉의 밥알이 한 알씩 보이게 하고, 바닥 둘레는 흩뜨린다
+    p=p-n*(ss(.42,.60,g_in)*.13*(1-.75*g)*(1-m)*(1-wr))[:,None]; low=(1-ss(.05,.30,p[:,2]))*(1-g)*(1-m); p[:,:2]*=(1+(g_jit[:,0]-.72)*.17*low)[:,None]; p[:,2]+=low*g_jit[:,1]*.09
     # breathing cloud while shaping
     lift=mid*(.10+.55*rng2**3); p=p+n*lift[:,None]+g_noise*(mid*.10)[:,None]; p[:,2]+=mid*.12
     spin=mid*2.2*(rng2-.5)
     # tangent frame
     up=np.array([0,0,1.]); t1=nz(np.cross(np.broadcast_to(up,n.shape)+g_noise*.01,n)); t2=np.cross(n,t1)
-    a=g_ang+spin; ax=t1*np.cos(a)[:,None]+t2*np.sin(a)[:,None]; tl=g_tilt*(1-.7*max(sinkm,wr)); ax=nz(ax*np.cos(tl)[:,None]+n*np.sin(tl)[:,None])
+    a=g_ang+spin; ax=t1*np.cos(a)[:,None]+t2*np.sin(a)[:,None]; tl=g_tilt*(1-.7*max(sinkm,wr))*lerp(2.1-.6*g,1.,max(m,wr)); ax=nz(ax*np.cos(tl)[:,None]+n*np.sin(tl)[:,None])
     # loose grains hop in
     lg=ss(0,1,np.clip(g0*1.7-la/(2*PI)*.6-.1,0,1)); L=loose
     pl=lerp(Lpos,p,lg[:,None]); pl[:,2]+=np.sin(lg*PI)*(.8+.8*rng2); axl=nz(np.stack([np.cos(g_ang),np.sin(g_ang),0*la],1)+lg[:,None]*ax*2.2)
     p=np.where(L[:,None],pl,p); ax=np.where(L[:,None],axl,ax)
     b=nz(np.cross(n,ax)+1e-6); c=np.cross(ax,b); r=g_roll*(1-sinkm); b2=b*np.cos(r)[:,None]+c*np.sin(r)[:,None]; c2=np.cross(ax,b2)
-    sz=gsize*(1-.12*sinkm); q=lerp(gfat*1.16,1.,m); bend=gbend*(1-m)
-    G=np.stack([gV[None,:,0]*q[:,0:1],gV[None,:,1]*q[:,1:2]+bend[:,None]*gV[None,:,0]**2,gV[None,:,2]*q[:,2:3]],2) if m<1 else np.broadcast_to(gV[None],(NG,)+gV.shape)
+    sz=gsize*(1-.12*sinkm); q=lerp(gfat*1.13,1.,m); bend=gbend*(1-m)
+    gv=lerp(gVf,gV,m)
+    G=np.stack([gv[None,:,0]*q[:,0:1],gv[None,:,1]*q[:,1:2]+bend[:,None]*gv[None,:,0]**2,gv[None,:,2]*q[:,2:3]],2) if m<1 else np.broadcast_to(gV[None],(NG,)+gV.shape)
     V=p[:,None]+sz[:,None,None]*(G[...,0:1]*ax[:,None]+G[...,1:2]*b2[:,None]+G[...,2:3]*c2[:,None]*(1-.25*sinkm))
     V[...,2]+=np.maximum(0,.004+.07*wr-V[...,2].min(1))[:,None]*(1-wr)*(1-m)   # 바닥에 파묻힌 밥알은 통째로 올려놓는다
     V[...,2]=np.maximum(V[...,2],.004+.07*wr)
     if wr>0: V[...,:2]*=(1-wr*.16*(1-ss(.08,.42,V[...,2])))[...,None]
     setv(rice,squash(V.reshape(-1,3)))
-    gc=ss(0,1,np.clip(g0*1.45-CS.ravel()*.45,0,1)); cp=body(CP.ravel(),CS.ravel(),gc,m); cn=bodyN(CP.ravel(),CS.ravel(),gc,m); CV=cp-cn*(.16+.10*sinkm); setv(core,squash(CV)); return CV
+    gc=ss(0,1,np.clip(g0*1.45-CS.ravel()*.45,0,1)); cp=body(CP.ravel(),CS.ravel(),gc,m); cn=bodyN(CP.ravel(),CS.ravel(),gc,m); CV=cp-cn*(.16+.10*sinkm+.17*(1-m)*(1-wr)); setv(core,squash(CV)); return CV
 rng2=rng.random(NG)
 # ============ GIM ============
 NA=201

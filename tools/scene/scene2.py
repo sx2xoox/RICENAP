@@ -31,8 +31,8 @@ a_=egg.data.attributes.new('rim','FLOAT','POINT'); a_.data.foreach_set('value',n
 wr_=node(wnt,'ShaderNodeAttribute',attribute_name='rest'); wrim=node(wnt,'ShaderNodeAttribute',attribute_name='rim'); wL=wnt.links
 wn1=noise(wnt,wr_.outputs['Vector'],4.5,5,.62); wn2=noise(wnt,wr_.outputs['Vector'],26,5,.7)
 cris=mth(wnt,'ADD',wrim.outputs['Fac'],mth(wnt,'ADD',mth(wnt,'MULTIPLY',mth(wnt,'SUBTRACT',wn1,.5),.20),mth(wnt,'MULTIPLY',mth(wnt,'SUBTRACT',wn2,.5),.05)))
-wrp=node(wnt,'ShaderNodeValToRGB'); wL.new(cris,wrp.inputs[0]); w_=wrp.color_ramp; w_.elements[0].position=.80; w_.elements[0].color=(.86,.85,.81,1); w_.elements[1].position=1.; w_.elements[1].color=(.56,.27,.065,1)
-for q_,v_ in ((.88,(.86,.82,.70,1)),(.93,(.87,.73,.46,1)),(.97,(.75,.48,.17,1))): w_.elements.new(q_).color=v_
+wrp=node(wnt,'ShaderNodeValToRGB'); wL.new(cris,wrp.inputs[0]); w_=wrp.color_ramp; w_.elements[0].position=.80; w_.elements[0].color=(.76,.75,.705,1); w_.elements[1].position=1.; w_.elements[1].color=(.56,.27,.065,1)
+for q_,v_ in ((.88,(.76,.72,.60,1)),(.93,(.77,.62,.37,1)),(.97,(.68,.42,.15,1))): w_.elements.new(q_).color=v_
 wL.new(wrp.outputs[0],wmix.inputs[6])
 wv=node(wnt,'ShaderNodeTexVoronoi'); wv.inputs['Scale'].default_value=8.5; wL.new(wr_.outputs['Vector'],wv.inputs['Vector']); wbl=node(wnt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); wL.new(wv.outputs['Distance'],wbl.inputs[0]); wbl.inputs[1].default_value=.10; wbl.inputs[2].default_value=.42; wbl.inputs[3].default_value=1; wbl.inputs[4].default_value=0
 wgate=node(wnt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); wL.new(cris,wgate.inputs[0]); wgate.inputs[1].default_value=.55; wgate.inputs[2].default_value=.88
