@@ -6,6 +6,7 @@
 python3 -m venv v && v/bin/pip install bpy pillow scipy opencv-python-headless
 v/bin/python batch.py          # final/f*.png 198장, r*.png 48장 (4코어에서 약 2시간)
 v/bin/python batch_food.py 0 1 # 음식 구간만 다시 (약 1시간)
+v/bin/python batch_egg.py      # 계란만 바꿨을 때: 계란 둘레만 다시 뽑아 eggf/에 저장 (약 15분)
 v/bin/python combo.py          # 조합기 파츠 c-*.png 13장
 EYES=0 v/bin/python extras.py sleep   # 눈 감은 모습. EYES=0이면 눈동자 자리까지 털을 채운다
 v/bin/python extras.py rice egg
