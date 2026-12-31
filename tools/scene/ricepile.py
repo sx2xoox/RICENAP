@@ -37,10 +37,10 @@ for f in range(1,81):
 dg=bpy.context.evaluated_depsgraph_get(); zs=np.array([o.evaluated_get(dg).matrix_world.translation.z for o in lo]); top=float(np.percentile(zs,97)); print('## sim',round(time.time()-t0,1),'top',round(top-Z,2),flush=True)
 c=dict(loc=(.1,-1.75,top+3.0),aim=(0,.0,top-.15))
 from mathutils import Vector
-co.location=Vector(c['loc']); co.rotation_euler=(Vector(c['aim'])-co.location).to_track_quat('-Z','Y').to_euler(); co.data.lens=float(os.environ.get('LENS','104')); co.data.sensor_width=36; co.data.shift_x=co.data.shift_y=0
+co.location=Vector(c['loc']); co.rotation_euler=(Vector(c['aim'])-co.location).to_track_quat('-Z','Y').to_euler(); co.data.lens=float(os.environ.get('LENS','74')); co.data.sensor_width=36; co.data.shift_x=co.data.shift_y=0
 for l in [o for o in bpy.data.objects if o.type=='LIGHT']: l.hide_render=True
 area('rk',(-1.9,1.9,top+2.3),(0,0,top),1.3,float(os.environ.get('KEY','82')),(1,.95,.86)); area('rf',(2.4,-1.2,top+2.6),(0,0,top),2.6,13,(.95,.97,1))
 rice_look(0); rb.inputs['Subsurface Weight'].default_value=1.; rb.inputs['Subsurface Scale'].default_value=.035; rb.inputs['Emission Strength'].default_value=0; cb.inputs['Base Color'].default_value=(.72,.64,.50,1)
 rmix[0][1].inputs[6].default_value=(.92,.865,.755,1); S.cycles.max_bounces=8; S.cycles.diffuse_bounces=5
-rs=float(os.environ.get('RS','1')); S.render.use_border=False; S.render.resolution_x,S.render.resolution_y=int(900*rs),int(1250*rs); S.cycles.samples=int(os.environ.get('SPP','32')); S.render.image_settings.color_mode='RGBA'
+rs=float(os.environ.get('RS','1')); S.render.use_border=False; S.render.resolution_x,S.render.resolution_y=int(900*rs),int(1250*rs); S.cycles.samples=int(os.environ.get('SPP','16')); S.render.image_settings.color_mode='RGBA'
 S.render.filepath=os.path.abspath(os.environ.get('OUT','final/mrice.png')); bpy.ops.render.render(write_still=True); print('## done',round(time.time()-t0,1),flush=True)
