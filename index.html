@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>RICENAP</title>
-<meta name="claude:search" content="RICENAP 브랜드 홍보 페이지. 스크롤하면 실제 같은 밥, 김, 계란이 삼각김밥으로 뭉쳐지고 졸린 눈의 삼각김밥 인형 캐릭터로 바뀐다. 캐릭터를 돌려 보고 김 옷을 벗겨 볼 수 있다. 크림색, 김색, 노른자색의 스크롤 애니메이션 랜딩 페이지.">
-<meta name="description" content="밥, 김, 계란이 모여 졸린 삼각김밥이 됩니다. RICENAP.">
+<meta name="claude:search" content="RICENAP 브랜드 홍보 페이지. 스크롤하면 실제 같은 밥, 김, 계란이 삼각김밥으로 뭉쳐지고 졸린 눈의 삼각김밥 인형 캐릭터로 바뀐다. 캐릭터를 돌려 보고 김 옷을 벗겨 보고, 밥·김·토핑을 섞어 보고, 오픈 예정인 야간 대기실에 한 줄 남겨 볼 수 있다. 크림색, 김색, 노른자색의 스크롤 애니메이션 랜딩 페이지.">
+<meta name="description" content="밥, 김, 계란이 모여서 졸린 삼각김밥이 돼. RICENAP.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f0e8">
 <script>document.documentElement.className=matchMedia("(prefers-reduced-motion: reduce)").matches?"no-anim":"js"</script>
 <link rel="icon" href="assets/stills/icon.png">
+<link rel="preload" as="image" href="assets/scene/m/000.webp" media="((max-width:599px) or (max-height:599px)) and (prefers-reduced-motion:no-preference)">
+<link rel="preload" as="image" href="assets/scene/d/000.webp" media="(min-width:600px) and (min-height:600px) and (prefers-reduced-motion:no-preference)">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/body-core.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/head-core.woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -19,9 +22,9 @@
 <header class="nav">
   <a class="logo" href="#top">RICENAP</a>
   <nav aria-label="페이지 안">
-    <a href="#parts">재료</a>
-    <a href="#spin">돌려 보기</a>
-    <a href="#peel">김 벗기기</a>
+    <a href="#spin">캐릭터</a>
+    <a href="#combo">조합</a>
+    <a href="#lounge">대기실</a>
   </nav>
 </header>
 
@@ -33,10 +36,11 @@
     <div class="yolk" aria-hidden="true"></div>
     <h1 aria-label="RICENAP"><span class="w l" aria-hidden="true">RICE</span><span class="w r" aria-hidden="true">NAP</span></h1>
     <p class="poster" aria-hidden="true">RICENAP</p>
-    <canvas id="scene" width="1000" height="1000" role="img" aria-label="밥 한 더미와 김 한 장, 계란 프라이가 스크롤에 맞춰 삼각김밥 캐릭터로 바뀝니다"></canvas>
+    <canvas id="scene" width="1000" height="1000" role="img" aria-label="밥 한 더미와 김 한 장, 계란 프라이가 스크롤에 맞춰 삼각김밥 캐릭터로 바뀌는 장면"></canvas>
+    <div class="steam" aria-hidden="true"><i></i><i></i></div>
     <div class="zs" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
-    <div class="cap left" data-in=".10" data-out=".33"><h2>밥알이 꼬물꼬물 모여서</h2><p>한 톨씩 뭉치면 세모가 돼요.</p></div>
-    <div class="cap right" data-in=".385" data-out=".545"><h2>김 한 장 폭 덮고</h2><p>등 뒤에서부터 포근하게 감싸요.</p></div>
+    <div class="cap left" data-in=".10" data-out=".33"><h2>밥알이 꼬물꼬물 모여서</h2><p>한 톨씩 뭉치면 세모가 돼.</p></div>
+    <div class="cap right" data-in=".385" data-out=".545"><h2>김 한 장 폭 덮고</h2><p>등 뒤에서부터 포근하게 감싸.</p></div>
     <div class="cap left" data-in=".575" data-out=".715"><h2>계란까지 얹으면</h2><p>한 바퀴 돌아서 머리 위에 착.</p></div>
     <p class="say" aria-hidden="true">…5분만 더</p>
     <p class="lead">밥 먹고 솔솔 오는 낮잠 같은<br>삼각김밥 친구, 라이스냅.</p>
@@ -50,10 +54,10 @@
 <section class="still" aria-label="밥, 김, 계란이 삼각김밥 캐릭터가 되는 과정">
   <h1>RICENAP</h1>
   <ol>
-    <li><img src="assets/stills/s1.webp" alt="밥 한 더미, 김 한 장, 계란 프라이" width="640" height="640"><p>밥, 김, 계란.</p></li>
-    <li><img src="assets/stills/s2.webp" alt="세모 모양으로 뭉친 밥" width="640" height="640"><p>밥알이 꼬물꼬물 모여서</p></li>
-    <li><img src="assets/stills/s3.webp" alt="김으로 감싼 삼각김밥" width="640" height="640"><p>김 한 장 폭 덮고</p></li>
-    <li><img src="assets/stills/s4.webp" alt="계란을 머리에 얹은 졸린 삼각김밥 캐릭터" width="640" height="640"><p>계란까지 얹으면 라이스냅.</p></li>
+    <li><img loading="lazy" src="assets/stills/s1.webp" alt="밥 한 더미, 김 한 장, 계란 프라이" width="640" height="640"><p>밥, 김, 계란.</p></li>
+    <li><img loading="lazy" src="assets/stills/s2.webp" alt="세모 모양으로 뭉친 밥" width="640" height="640"><p>밥알이 꼬물꼬물 모여서</p></li>
+    <li><img loading="lazy" src="assets/stills/s3.webp" alt="김으로 감싼 삼각김밥" width="640" height="640"><p>김 한 장 폭 덮고</p></li>
+    <li><img loading="lazy" src="assets/stills/s4.webp" alt="계란을 머리에 얹은 졸린 삼각김밥 캐릭터" width="640" height="640"><p>계란까지 얹으면 라이스냅.</p></li>
   </ol>
 </section>
 
@@ -64,14 +68,14 @@
 
 <!-- 3. 재료 -->
 <section class="parts" id="parts" aria-label="재료">
-  <article class="rice" tabindex="0"><img src="assets/stills/rice.webp" alt="윤기 나는 밥알을 가까이 본 모습" loading="lazy"><div><h2>밥</h2><p>속살이자 얼굴. 볼은 늘 발그레해요.</p></div></article>
-  <article class="gim" tabindex="0"><img src="assets/stills/gim.webp" alt="김의 결을 가까이 본 모습" loading="lazy"><div><h2>김</h2><p>잠옷. 등에 똑딱단추가 두 개 있어요.</p></div></article>
-  <article class="egg" tabindex="0"><img src="assets/stills/egg.webp" alt="반들반들한 계란 프라이 노른자" loading="lazy"><div><h2>계란</h2><p>모자. 언제나 한쪽으로 삐딱해요.</p></div></article>
+  <article class="rice" tabindex="0"><img src="assets/stills/rice.webp" alt="윤기 나는 밥알을 가까이 본 모습" loading="lazy"><div><h2>밥</h2><p>속살이자 얼굴. 볼은 늘 발그레해.</p></div></article>
+  <article class="gim" tabindex="0"><img src="assets/stills/gim.webp" alt="김의 결을 가까이 본 모습" loading="lazy"><div><h2>김</h2><p>잠옷. 등에 똑딱단추 두 개 있어.</p></div></article>
+  <article class="egg" tabindex="0"><img src="assets/stills/egg.webp" alt="반들반들한 계란 프라이 노른자" loading="lazy"><div><h2>계란</h2><p>모자. 언제나 한쪽으로 삐딱해.</p></div></article>
 </section>
 
 <!-- 4. 돌려 보기 -->
 <section class="spin" id="spin">
-  <div class="txt"><h2>한 바퀴<br>돌려 보세요</h2><p>잡고 옆으로 밀면 돌아가요. 어디서 봐도 졸려요.</p></div>
+  <div class="txt"><h2>한 바퀴<br>돌려 봐</h2><p>잡고 옆으로 밀면 돌아가. 어디서 봐도 졸려 보여.</p></div>
   <div class="turn">
     <canvas id="turn" width="1000" height="1000" role="img" aria-label="돌려 볼 수 있는 라이스냅 캐릭터"></canvas>
     <p class="tag" data-from="-40" data-to="40" style="--x:73%;--y:43%">반쯤 뜬 눈</p>
@@ -86,24 +90,68 @@
 <!-- 5. 김 벗기기: 사용자가 준 캐릭터 시트 원본 -->
 <section class="peel" id="peel">
   <div class="cmp">
-    <img src="assets/stills/bare.webp" alt="김 옷을 벗은 라이스냅, 밥알 무늬 몸" width="1000" height="1000">
-    <img class="on" src="assets/stills/full.webp" alt="김 옷을 입고 계란을 얹은 라이스냅" width="1000" height="1000">
+    <img loading="lazy" src="assets/stills/bare.webp" alt="김 옷을 벗은 라이스냅, 밥알 무늬 몸" width="1000" height="1000">
+    <img loading="lazy" class="on" src="assets/stills/full.webp" alt="김 옷을 입고 계란을 얹은 라이스냅" width="1000" height="1000">
     <i class="bar" aria-hidden="true"></i>
     <input id="wipe" type="range" min="0" max="100" value="58" step="any" aria-label="김 옷 벗기기">
   </div>
-  <div class="txt"><h2>김을 벗기면<br>그냥 밥이에요</h2><p>옷 갈아입는 중이니 살살 밀어 주세요.</p></div>
+  <div class="txt"><h2>김 벗기면<br>그냥 밥이야</h2><p>옷 갈아입는 중이니까 살살 밀어 줘.</p></div>
 </section>
 
-<!-- 6. 다시 자기 -->
+<!-- 6. 조합기: 파츠 목록과 문구는 combo.js 맨 위 -->
+<section class="combo" id="combo">
+  <div class="look">
+    <div class="doll" role="img" aria-label="고른 조합으로 입혀 본 라이스냅"><img class="body" src="assets/combo/white-classic.webp" alt="" width="800" height="800" loading="lazy"><img class="top" src="assets/combo/top-egg.webp" alt="" width="800" height="800" loading="lazy"></div>
+    <p class="stamp" aria-hidden="true"></p>
+  </div>
+  <div class="pick">
+    <h2>다음엔<br>뭐 넣을까</h2>
+    <p class="sub">지금은 기본 하나뿐이야. 나중엔 이렇게 다양해질 거니까 미리 섞어 봐.</p>
+    <form class="parts3"></form>
+    <p class="result" role="status"></p>
+    <div class="act"><button class="btn vote" type="button" aria-pressed="false">이 조합에 한 표</button><button class="btn line mix" type="button">아무거나 섞기</button></div>
+    <ul class="mine" aria-label="내가 투표한 조합"></ul>
+    <p class="fine">아직 미리보기라 네 표는 이 브라우저에만 남아. 진짜 투표는 대기실 문 열면 시작해.</p>
+  </div>
+</section>
+
+<!-- 7. 편의점 야간 대기실: 예시 글과 리액션은 lounge.js 맨 위. 아직 서버에 연결돼 있지 않다 -->
+<section class="lounge" id="lounge">
+  <div class="shop">
+    <div class="awn" aria-hidden="true"></div>
+    <h2>편의점 야간 대기실</h2>
+    <div class="win"><img src="assets/stills/sleep.webp" alt="편의점 창가에서 조는 라이스냅" width="1000" height="1000" loading="lazy">
+      <ul class="now"><li><span>지금 야근 중</span><b id="n-work"></b></li><li><span>오늘 퇴근 누른 삼김이</span><b id="n-home"></b></li></ul>
+      <p class="soon">오픈 예정</p>
+    </div>
+    <div class="clock" role="group" aria-label="내 상태"><button type="button" data-me="work" aria-pressed="false">나도 야근 중</button><button type="button" data-me="home" aria-pressed="false">나 퇴근함</button></div>
+    <p class="fine">인원이랑 아래 글은 예시야. 문 열면 진짜 숫자로 바뀌어.</p>
+  </div>
+  <div class="talk">
+    <p class="big2">퇴근길에 한두&nbsp;줄 툭 던지고 가.</p>
+    <p class="sub">가입 심사 없음. 회사 인증 없음. 누구나 공짜로 들어와.</p>
+    <form class="write"><label for="log">오늘의 생존 로그</label><textarea id="log" rows="2" maxlength="60" placeholder="오늘도 살아서 나옴"></textarea><div><span class="left" aria-live="off"></span><button class="btn" type="submit">던지기</button></div></form>
+    <ul class="logs" aria-label="생존 로그"></ul>
+  </div>
+  <div class="pass">
+    <div class="free"><h3>그냥 들어온 삼김이</h3><ul><li>한 줄 생존 로그 쓰기</li><li>리액션 세 개 다 쓰기</li><li>실시간 인원 보기</li></ul></div>
+    <div class="vip"><h3>인형 QR 찍은 삼김이</h3><ul><li>공짜로 되는 거 전부</li><li>나만의 번호 <b>#001~</b></li><li>정품 인증 배지</li><li>전용 스킨이랑 리액션</li><li>2탄 신캐·토핑 투표권</li></ul></div>
+    <label class="sw"><input id="qr" type="checkbox" role="switch"><i aria-hidden="true"></i><span>인형 QR 찍은 척 해 보기</span></label>
+  </div>
+</section>
+
+<!-- 8. 다시 자기 -->
 <section class="bye" id="bye">
   <p class="poster" aria-hidden="true">RICENAP</p>
-  <button class="poke" type="button" aria-label="자는 라이스냅 건드리기"><img src="assets/stills/sleep.webp" alt="눈을 감고 자는 라이스냅" width="1000" height="1000"><img class="up" src="assets/stills/awake.webp" alt="" width="1000" height="1000"></button>
+  <button class="poke" type="button" aria-label="자는 라이스냅 건드리기"><img loading="lazy" src="assets/stills/sleep.webp" alt="눈을 감고 자는 라이스냅" width="1000" height="1000"><img loading="lazy" class="up" src="assets/stills/awake.webp" alt="" width="1000" height="1000"></button>
   <div class="zs" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
-  <div class="end"><h2>그럼, 다시 잘게요</h2><a class="btn" href="#top">처음부터 다시 깨우기</a></div>
+  <div class="end"><h2>그럼, 다시 잔다</h2><a class="btn" href="#top">처음부터 다시 깨우기</a></div>
 </section>
 </main>
 
 <footer><span>RICENAP</span><span>밥 먹고 낮잠</span></footer>
 <script src="main.js"></script>
+<script src="combo.js"></script>
+<script src="lounge.js"></script>
 </body>
 </html>

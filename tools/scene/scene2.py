@@ -1,16 +1,18 @@
 from scene import *
 # ============ EGG ============
-NT,NV=150,46
+NT,NV=300,64
 et=np.linspace(0,2*PI,NT,endpoint=False); ev=np.linspace(0,1,NV); ET,EV=np.meshgrid(et,ev,indexing='ij'); EF=grid(NT,NV,True)
-er=np.random.default_rng(3); irr=sum(er.normal()*.055/(k**.45)*np.cos(k*et+er.random()*6.3) for k in range(2,11))
+er=np.random.default_rng(3); irr=sum(er.normal()*.075/(k**.95)*np.cos(k*et+er.random()*6.3) for k in range(2,11))
+e2=np.random.default_rng(8); rough=sum(e2.normal()*.020/(k/8)**1.6*np.cos(k*et+e2.random()*6.3) for k in range(8,26))   # 살짝만 우글거리는 가장자리
 def eggwhite(f,droop):
-    Rr=.98*(1+irr); Rp=.77*(1+.082*np.cos(6*et+.4)+.012*np.cos(2*et+1)); R=lerp(Rr,Rp,f)[:,None]
+    Rr=.93*(1+irr); Rp=.77*(1+.082*np.cos(6*et+.4)+.012*np.cos(2*et+1)); R=lerp(Rr,Rp,f)[:,None]*(1+rough[:,None]*.30*(1-f)*ss(.55,1,np.sin(EV*PI)))
     a=EV*PI; r=np.sin(a/1)**1.0; # 0 top centre ->1 edge ->0 bottom
     top=EV<.5; rr=np.where(top,np.sin(a),np.sin(a)); 
     # real: thin with raised shoulder around yolk; plush: puffy
     c=np.cos(a)
     hr=np.where(top,.035+.085*np.exp(-(rr/.62)**4)+.012*np.sin(9*ET+rr*8)*rr,0)*np.where(top,np.clip(np.abs(c),0,1)**.35,1)
     hp=np.where(top,.05+.20*np.abs(c)**.5*(1+.16*np.cos(6*ET+.4)*rr),-.07*np.abs(c)**.6+.05)
+    hr=hr+ss(.78,1.,rr)*(.030+.012*np.sin(ET*5+1)*np.sin(ET*3))*(1-f)
     x,y=R*rr*np.cos(ET),R*rr*np.sin(ET); z=lerp(hr,hp,f)-droop*(rr*R)**2
     return np.stack([x,y,z],-1).reshape(-1,3),rr.ravel(),top.ravel()
 YC=np.array([.05,.03])
@@ -24,7 +26,18 @@ E0,rr0,top0=eggwhite(0,0)
 wcol=np.ones((len(rr0),4)); edge=ss(.86,1.0,rr0)*(.62+.38*np.sin(ET.ravel()*13+np.sin(ET.ravel()*5)*2)); wcol[:,:3]=lerp(np.array([.80,.785,.735])[None],np.array([.55,.27,.07])[None],(edge*.8)[:,None])
 egg=mkmesh('eggw',E0,EF,wm); at=egg.data.color_attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',wcol.astype('f').ravel())
 vc=node(wnt,'ShaderNodeVertexColor'); vc.layer_name='c'; wmix=node(wnt,'ShaderNodeMix',data_type='RGBA'); wnt.links.new(vc.outputs[0],wmix.inputs[6]); wmix.inputs[7].default_value=(.60,.597,.59,1); wnt.links.new(wmix.outputs[2],wb.inputs['Base Color'])
-setin(wb,Subsurface_Weight=.4,Subsurface_Scale=.08,Roughness=.28); wb.inputs['Subsurface Radius'].default_value=(1,.95,.85); wtc=node(wnt,'ShaderNodeTexCoord'); wn=noise(wnt,wtc.outputs['Object'],7,5,.55); wbm=node(wnt,'ShaderNodeBump'); wbm.inputs['Distance'].default_value=.05; wbm.inputs['Strength'].default_value=.35; wnt.links.new(wn,wbm.inputs['Height']); wnt.links.new(wbm.outputs[0],wb.inputs['Normal'])
+restE=E0.copy(); a_=egg.data.attributes.new('rest','FLOAT_VECTOR','POINT'); a_.data.foreach_set('vector',restE.astype('f').ravel())
+a_=egg.data.attributes.new('rim','FLOAT','POINT'); a_.data.foreach_set('value',np.where(top0,rr0,.955).astype('f'))
+wr_=node(wnt,'ShaderNodeAttribute',attribute_name='rest'); wrim=node(wnt,'ShaderNodeAttribute',attribute_name='rim'); wL=wnt.links
+wn1=noise(wnt,wr_.outputs['Vector'],4.5,5,.62); wn2=noise(wnt,wr_.outputs['Vector'],26,5,.7)
+cris=mth(wnt,'ADD',wrim.outputs['Fac'],mth(wnt,'ADD',mth(wnt,'MULTIPLY',mth(wnt,'SUBTRACT',wn1,.5),.20),mth(wnt,'MULTIPLY',mth(wnt,'SUBTRACT',wn2,.5),.05)))
+wrp=node(wnt,'ShaderNodeValToRGB'); wL.new(cris,wrp.inputs[0]); w_=wrp.color_ramp; w_.elements[0].position=.80; w_.elements[0].color=(.76,.75,.705,1); w_.elements[1].position=1.; w_.elements[1].color=(.56,.27,.065,1)
+for q_,v_ in ((.88,(.76,.72,.60,1)),(.93,(.77,.62,.37,1)),(.97,(.68,.42,.15,1))): w_.elements.new(q_).color=v_
+wL.new(wrp.outputs[0],wmix.inputs[6])
+wv=node(wnt,'ShaderNodeTexVoronoi'); wv.inputs['Scale'].default_value=8.5; wL.new(wr_.outputs['Vector'],wv.inputs['Vector']); wbl=node(wnt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); wL.new(wv.outputs['Distance'],wbl.inputs[0]); wbl.inputs[1].default_value=.10; wbl.inputs[2].default_value=.42; wbl.inputs[3].default_value=1; wbl.inputs[4].default_value=0
+wgate=node(wnt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); wL.new(cris,wgate.inputs[0]); wgate.inputs[1].default_value=.55; wgate.inputs[2].default_value=.88
+wbb=node(wnt,'ShaderNodeBump'); wbb.inputs['Distance'].default_value=.06; wL.new(mth(wnt,'ADD',mth(wnt,'MULTIPLY',wbl.outputs[0],wgate.outputs[0]),mth(wnt,'MULTIPLY',wn2,mth(wnt,'MULTIPLY',wgate.outputs[0],.7))),wbb.inputs['Height'])
+setin(wb,Subsurface_Weight=.4,Subsurface_Scale=.08,Roughness=.28); wb.inputs['Subsurface Radius'].default_value=(1,.95,.85); wtc=node(wnt,'ShaderNodeTexCoord'); wn=noise(wnt,wtc.outputs['Object'],7,5,.55); wbm=node(wnt,'ShaderNodeBump'); wbm.inputs['Distance'].default_value=.05; wbm.inputs['Strength'].default_value=.35; wnt.links.new(wn,wbm.inputs['Height']); wL.new(wbb.outputs[0],wbm.inputs['Normal']); wnt.links.new(wbm.outputs[0],wb.inputs['Normal'])
 ym,ynt,yb=mat('yolk'); setin(yb,Subsurface_Weight=.35,Subsurface_Scale=.12,Roughness=.12); yb.inputs['Subsurface Radius'].default_value=(1,.55,.2); yb.inputs['Coat Weight'].default_value=.6; yb.inputs['Coat Roughness'].default_value=.06
 yk=mkmesh('yolk',yolk(0,0),YF,ym)
 def frame_from(n,spin):
@@ -34,14 +47,14 @@ def upd_egg(k,f,m,squash,bn):
     droop=.20*ss(.85,1,k)*(1-.55*f)
     W,_,_=eggwhite(f,droop); Y=yolk(f,droop)
     e_=ss(0,1,k); n1=lerp(np.array([-.30,-.42,.85]),np.array([-.43,-.44,.79]),m); n=nz(lerp(np.array([.0,-.10,1.]),n1,ss(.45,1,k)))
-    flip=2*PI*ss(.05,.85,k); pT=np.array([-.18,-.62,3.42]); p=lerp(np.array([1.93,-2.1,.0]),lerp(pT,E1,m),e_); p[2]+=1.75*math.sin(PI*min(1,k*1.02))**1.0*(1 if k<1 else 0); p[1]-=.5*math.sin(PI*k)
+    flip=2*PI*ss(.05,.85,k); pT=np.array([-.18,-.62,3.42]); p=lerp(np.array([1.93,-2.1,.085]),lerp(pT,E1,m),e_); p[2]+=1.75*math.sin(PI*min(1,k*1.02))**1.0*(1 if k<1 else 0); p[1]-=.5*math.sin(PI*k)
     R=frame_from(n,.5-.5*k); ax=np.array([math.cos(.6),math.sin(.6),0]); c,s=math.cos(flip),math.sin(flip); K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); Fl=np.eye(3)+s*K+(1-c)*K@K; R=Fl@R
     # squish on landing
     q=np.array([1+.10*bn,1+.10*bn,1-.25*bn])
     fn=lambda V: (V*q)@R.T+p
     W,Y=fn(W),fn(Y)
     if k>=1: W,Y=squash(W),squash(Y)
-    setv(egg,W); setv(yk,Y); wmix.inputs[0].default_value=f; wb.inputs['Roughness'].default_value=lerp(.28,.8,f); wbm.inputs['Strength'].default_value=lerp(.35,.22,f)
+    setv(egg,W); setv(yk,Y); wmix.inputs[0].default_value=f; wb.inputs['Roughness'].default_value=lerp(.20,.8,f); wbm.inputs['Strength'].default_value=lerp(.16,.22,f); wbb.inputs['Strength'].default_value=.16*(1-f)
     yb.inputs['Base Color'].default_value=tuple(lerp(np.array([.95,.33,.012]),np.array([.86,.55,.08]),f))+(1,); yb.inputs['Roughness'].default_value=lerp(.12,.85,f); yb.inputs['Coat Weight'].default_value=.6*(1-f)
     return W,Y
 # ============ LIMBS / HEM ============
@@ -100,7 +113,7 @@ dgx,dgz=150,110; dx,dz=np.meshgrid(np.linspace(X0,X1,dgx),np.linspace(Z0,Z1,dgz)
 dm,dnt,db=mat('face'); ti=node(dnt,'ShaderNodeTexImage'); dnt.links.new(ti.outputs[0],db.inputs['Base Color']); dnt.links.new(ti.outputs[1],db.inputs['Alpha']); setin(db,Roughness=.75); db.inputs['Specular IOR Level'].default_value=.1
 dbm=node(dnt,'ShaderNodeBump'); dbm.inputs['Strength'].default_value=.5; dbm.inputs['Distance'].default_value=.02; dnt.links.new(ti.outputs[0],dbm.inputs['Height']); dnt.links.new(dbm.outputs[0],db.inputs['Normal'])
 dec=mkmesh('decal',np.zeros((dgx*dgz,3)),grid(dgx,dgz),dm,uv=DUV)
-Aful=face_img(1,1,'/tmp/face_full.png')
+Aful=face_img(float(os.environ.get('EYES','1')),1,'/tmp/face_full.png')   # EYES=0: 눈 감은 얼굴용. 눈동자 자리에도 털을 심는다
 def infeat(p,grow=6):
     x=np.clip(((p[:,0]-X0)/(X1-X0)*DW).astype(int),0,DW-1); y=np.clip(((Z1-p[:,2])/(Z1-Z0)*DH).astype(int),0,DH-1); return AfulD[y,x]&(p[:,1]<0)
 AfulD=np.asarray(Image.fromarray((Aful*255).astype('uint8')).filter(ImageFilter.MaxFilter(21)))>0
